@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment android:id="@+id/homeFragment"
+        android:name="com.bkuc.businessledger.ui.HomeFragment"
+        android:label="Home" />
+    <fragment android:id="@+id/productsFragment"
+        android:name="com.bkuc.businessledger.ui.ProductsFragment"
+        android:label="Products" />
+    <fragment android:id="@+id/purchasesFragment"
+        android:name="com.bkuc.businessledger.ui.PurchasesFragment"
+        android:label="Purchases" />
+    <fragment android:id="@+id/salesFragment"
+        android:name="com.bkuc.businessledger.ui.SalesFragment"
+        android:label="Sales" />
+    <fragment android:id="@+id/reportsFragment"
+        android:name="com.bkuc.businessledger.ui.ReportsFragment"
+        android:label="Reports" />
+</navigation>

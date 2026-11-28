@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/homeFragment"
+        android:icon="@drawable/ic_home"
+        android:title="@string/str_home" />
+    <item
+        android:id="@+id/productsFragment"
+        android:icon="@drawable/ic_products"
+        android:title="@string/str_products" />
+    <item
+        android:id="@+id/purchasesFragment"
+        android:icon="@drawable/ic_purchases"
+        android:title="@string/str_purchases" />
+    <item
+        android:id="@+id/salesFragment"
+        android:icon="@drawable/ic_sales"
+        android:title="@string/str_sales" />
+    <item
+        android:id="@+id/reportsFragment"
+        android:icon="@drawable/ic_reports"
+        android:title="@string/str_reports" />
+</menu>
