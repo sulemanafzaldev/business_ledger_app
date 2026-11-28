@@ -1,17 +1,23 @@
-package com.bkuc.businessledger
+package com.bkuc.businessledger.ui
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.PopupMenu
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.fragment.app.FragmentContainerView
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import com.bkuc.businessledger.AuthRepository
+import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
+import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.viewmodel.MainViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,6 +38,9 @@ class MainActivity : AppCompatActivity() {
 
         setupNavigation()
         setupTopBar()
+        lifecycleScope.launch {
+            if (!AuthRepository().isLoggedIn()) goToAuth()
+        }
         observeViewModel()
     }
 
@@ -43,9 +52,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTopBar() {
         binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
-        binding.btnFilter.setOnClickListener { viewModel.onFilterClicked() }
+      //  binding.btnFilter.setOnClickListener { viewModel.onFilterClicked() }
+        binding.btnFilter.setOnClickListener { view ->
+            val menu = PopupMenu(this, view)
+            menu.menu.add(AuthRepository().currentEmail() ?: "Account").isEnabled = false
+            menu.menu.add("Log out")
+            menu.setOnMenuItemClickListener { item ->
+                if (item.title == "Log out") {
+                    lifecycleScope.launch { AuthRepository().logout(); goToAuth() }
+                }
+                true
+            }
+            menu.show()
+        }
     }
-
+    private fun goToAuth() {
+        startActivity(
+            Intent(this, AuthActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        finish()
+    }
     private fun observeViewModel() {
         viewModel.hasUnreadNotifications.observe(this) { hasUnread ->
             binding.notificationBadge.isVisible = hasUnread

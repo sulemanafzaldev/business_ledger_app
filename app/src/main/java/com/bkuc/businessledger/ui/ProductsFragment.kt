@@ -17,6 +17,7 @@ import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.databinding.FragmentProductsBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
 import com.bkuc.businessledger.viewmodel.ProductsViewModel
+import io.github.jan.supabase.auth.auth
 
 class ProductsFragment : Fragment() {
 
@@ -47,14 +48,20 @@ class ProductsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        Toast.makeText(
+            requireContext(),
+            "User: " + (com.bkuc.businessledger.data.SupabaseProvider.client.auth.currentUserOrNull()?.email ?: "NOT LOGGED IN"),
+            Toast.LENGTH_LONG
+        ).show()
         binding.rvProducts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvProducts.adapter = adapter
 
         // Status filter
-        val statuses = StockStatus.values()
+        val statuses = StockStatus.entries.toTypedArray()
         binding.actvStatus.setAdapter(
             ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, statuses.map { it.label })
         )
+
         binding.actvStatus.setText(StockStatus.ALL.label, false)
         binding.actvStatus.setOnClickListener { binding.actvStatus.showDropDown() }
         binding.actvStatus.setOnItemClickListener { _, _, pos, _ ->

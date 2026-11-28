@@ -65,4 +65,7 @@ dependencies {
     implementation("io.ktor:ktor-client-android:3.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    //auth
+    implementation("io.github.jan-tennert.supabase:auth-kt")
 }
