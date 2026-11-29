@@ -1,10 +1,10 @@
-package com.bkuc.businessledger.homeviewmodel
+package com.bkuc.businessledger.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bkuc.businessledger.DashboardRepository
+import com.bkuc.businessledger.repo.DashboardRepository
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.text.SimpleDateFormat

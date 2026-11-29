@@ -11,7 +11,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.bkuc.businessledger.ProductAdapter
+import com.bkuc.businessledger.adapter.ProductAdapter
 import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.databinding.FragmentProductsBinding

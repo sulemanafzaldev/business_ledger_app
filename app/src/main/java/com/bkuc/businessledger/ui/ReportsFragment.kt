@@ -17,8 +17,8 @@ import com.bkuc.businessledger.databinding.FragmentReportsBinding
 import com.bkuc.businessledger.databinding.ItemBestSellerBinding
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
 import com.bkuc.businessledger.databinding.ItemStockRowBinding
-import com.bkuc.businessledger.formatRs
-import com.bkuc.businessledger.render
+import com.bkuc.businessledger.utils.formatRs
+import com.bkuc.businessledger.utils.render
 import com.bkuc.businessledger.viewmodel.Period
 import com.bkuc.businessledger.viewmodel.ReportUi
 import com.bkuc.businessledger.viewmodel.ReportsViewModel

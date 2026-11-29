@@ -4,13 +4,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bkuc.businessledger.ChartPoint
-import com.bkuc.businessledger.DashboardRepository
-import com.bkuc.businessledger.ProductsRepository
+import com.bkuc.businessledger.utils.ChartPoint
+import com.bkuc.businessledger.repo.DashboardRepository
+import com.bkuc.businessledger.repo.ProductsRepository
 import com.bkuc.businessledger.data.ExpenseRow
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.Sale
-import com.bkuc.businessledger.data.SalesRepository
+import com.bkuc.businessledger.repo.SalesRepository
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar

@@ -11,10 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.bkuc.businessledger.databinding.FragmentHomeBinding
-import androidx.navigation.fragment.findNavController
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
-import com.bkuc.businessledger.homeviewmodel.HomeViewModel
+import com.bkuc.businessledger.viewmodel.HomeViewModel
 import com.bkuc.businessledger.ui.dialog.NewSaleDialogFragment
 
 class HomeFragment : Fragment() {

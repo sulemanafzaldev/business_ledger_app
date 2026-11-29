@@ -1,5 +1,9 @@
-package com.bkuc.businessledger.data
+package com.bkuc.businessledger.repo
 
+import com.bkuc.businessledger.data.CompleteSaleParams
+import com.bkuc.businessledger.data.Product
+import com.bkuc.businessledger.data.Sale
+import com.bkuc.businessledger.data.SupabaseProvider
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order

@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bkuc.businessledger.AuthRepository
+import com.bkuc.businessledger.repo.AuthRepository
 import kotlinx.coroutines.launch
 
 sealed interface AuthState {

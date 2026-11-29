@@ -10,7 +10,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.Sale
 import com.bkuc.businessledger.databinding.ItemSaleBinding
-import com.bkuc.businessledger.formatRs
+import com.bkuc.businessledger.utils.formatRs
+import kotlin.math.abs
 
 class SaleAdapter : ListAdapter<Sale, SaleAdapter.VH>(Diff) {
 
@@ -32,7 +33,7 @@ class SaleAdapter : ListAdapter<Sale, SaleAdapter.VH>(Diff) {
         b.tvTotal.text = formatRs(s.total)
 
         val positive = s.profit >= 0
-        b.tvProfit.text = (if (positive) "+" else "-") + formatRs(kotlin.math.abs(s.profit))
+        b.tvProfit.text = (if (positive) "+" else "-") + formatRs(abs(s.profit))
         b.tvProfit.setTextColor(
             ContextCompat.getColor(ctx, if (positive) R.color.profit_green else R.color.loss_red)
         )

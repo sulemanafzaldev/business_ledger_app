@@ -12,11 +12,11 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.lifecycleScope
-import com.bkuc.businessledger.ProductsRepository
+import com.bkuc.businessledger.repo.ProductsRepository
 import com.bkuc.businessledger.data.Product
-import com.bkuc.businessledger.data.PurchasesRepository
+import com.bkuc.businessledger.repo.PurchasesRepository
 import com.bkuc.businessledger.databinding.DialogAddPurchaseBinding
-import com.bkuc.businessledger.formatRs
+import com.bkuc.businessledger.utils.formatRs
 import com.google.android.material.datepicker.MaterialDatePicker
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat

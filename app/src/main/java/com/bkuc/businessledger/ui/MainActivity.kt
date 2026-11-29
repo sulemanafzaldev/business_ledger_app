@@ -12,7 +12,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
-import com.bkuc.businessledger.AuthRepository
+import com.bkuc.businessledger.repo.AuthRepository
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
 import com.bkuc.businessledger.ui.auth.AuthActivity

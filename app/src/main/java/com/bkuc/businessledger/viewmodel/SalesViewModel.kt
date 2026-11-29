@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bkuc.businessledger.data.Sale
-import com.bkuc.businessledger.data.SalesRepository
+import com.bkuc.businessledger.repo.SalesRepository
 import kotlinx.coroutines.launch
 
 data class SalesSummary(val total: Double, val profit: Double, val units: Int)

@@ -1,4 +1,4 @@
-package com.bkuc.businessledger
+package com.bkuc.businessledger.repo
 
 
 import com.bkuc.businessledger.data.Product

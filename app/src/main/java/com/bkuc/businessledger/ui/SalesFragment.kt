@@ -17,7 +17,7 @@ import com.bkuc.businessledger.R
 import com.bkuc.businessledger.adapter.SaleAdapter
 import com.bkuc.businessledger.databinding.FragmentSalesBinding
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
-import com.bkuc.businessledger.formatRs
+import com.bkuc.businessledger.utils.formatRs
 import com.bkuc.businessledger.ui.dialog.NewSaleDialogFragment
 import com.bkuc.businessledger.viewmodel.SalesViewModel
 

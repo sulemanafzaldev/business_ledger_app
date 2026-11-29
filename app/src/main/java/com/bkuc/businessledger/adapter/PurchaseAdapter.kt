@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.data.Purchase
 import com.bkuc.businessledger.databinding.ItemPurchaseBinding
-import com.bkuc.businessledger.formatRs
+import com.bkuc.businessledger.utils.formatRs
 
 class PurchaseAdapter : ListAdapter<Purchase, PurchaseAdapter.VH>(Diff) {
 

@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bkuc.businessledger.ProductsRepository
+import com.bkuc.businessledger.repo.ProductsRepository
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.StockStatus

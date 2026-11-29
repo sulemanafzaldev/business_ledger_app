@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bkuc.businessledger.data.Purchase
-import com.bkuc.businessledger.data.PurchasesRepository
+import com.bkuc.businessledger.repo.PurchasesRepository
 import kotlinx.coroutines.launch
 
 data class PurchaseSummary(val total: Double, val count: Int, val units: Int)
