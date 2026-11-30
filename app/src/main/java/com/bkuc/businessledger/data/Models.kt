@@ -13,6 +13,7 @@ data class Product(
     val name: String,
     val unit: String? = null,
     val category: String? = null,
+    val description: String? = null,
     val stock: Int,
     @SerialName("low_stock_level") val lowStockLevel: Int = 5,
     @SerialName("purchase_price") val purchasePrice: Double,

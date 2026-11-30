@@ -17,6 +17,7 @@ import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.databinding.FragmentProductsBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
+import com.bkuc.businessledger.ui.dialog.ProductDetailDialogFragment
 import com.bkuc.businessledger.viewmodel.ProductsViewModel
 import java.text.NumberFormat
 import java.util.Locale
@@ -30,7 +31,11 @@ class ProductsFragment : Fragment() {
     private val allCategoriesLabel = "All categories"
 
     private val adapter = ProductAdapter(
-        onView = { showDetails(it) },
+        //onView = { showDetails(it) },
+        onView = {
+            ProductDetailDialogFragment.newInstance(it)
+                .show(parentFragmentManager, ProductDetailDialogFragment.TAG)
+        },
         onEdit = {
             AddProductDialogFragment.newInstance(it)
                 .show(parentFragmentManager, AddProductDialogFragment.TAG)
