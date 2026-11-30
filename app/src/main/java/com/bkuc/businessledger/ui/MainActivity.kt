@@ -44,15 +44,28 @@ class MainActivity : AppCompatActivity() {
         observeViewModel()
     }
 
+    /*   private fun setupNavigation() {
+           val navHost = supportFragmentManager
+               .findFragmentById(R.id.navHostFragment) as NavHostFragment
+           binding.bottomNav.setupWithNavController(navHost.navController)
+       }
+   */
     private fun setupNavigation() {
         val navHost = supportFragmentManager
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
-        binding.bottomNav.setupWithNavController(navHost.navController)
+        val navController = navHost.navController
+        binding.bottomNav.setupWithNavController(navController)
+
+        navController.addOnDestinationChangedListener { _, dest, _ ->
+            if (dest.id == R.id.categoriesFragment || dest.id == R.id.reportsFragment) {
+                binding.bottomNav.menu.findItem(R.id.moreFragment).isChecked = true
+            }
+        }
     }
 
     private fun setupTopBar() {
         binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
-      //  binding.btnFilter.setOnClickListener { viewModel.onFilterClicked() }
+        //  binding.btnFilter.setOnClickListener { viewModel.onFilterClicked() }
         binding.btnFilter.setOnClickListener { view ->
             val menu = PopupMenu(this, view)
             menu.menu.add(AuthRepository().currentEmail() ?: "Account").isEnabled = false
@@ -66,6 +79,7 @@ class MainActivity : AppCompatActivity() {
             menu.show()
         }
     }
+
     private fun goToAuth() {
         startActivity(
             Intent(this, AuthActivity::class.java)
@@ -73,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         )
         finish()
     }
+
     private fun observeViewModel() {
         viewModel.hasUnreadNotifications.observe(this) { hasUnread ->
             binding.notificationBadge.isVisible = hasUnread

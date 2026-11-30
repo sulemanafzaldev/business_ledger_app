@@ -5,16 +5,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import com.bkuc.businessledger.databinding.FragmentHomeBinding
+import androidx.navigation.fragment.findNavController
 import com.bkuc.businessledger.R
+import com.bkuc.businessledger.data.ProductInput
+import com.bkuc.businessledger.databinding.FragmentHomeBinding
+import com.bkuc.businessledger.databinding.ItemQuickActionBinding
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
-import com.bkuc.businessledger.viewmodel.HomeViewModel
+import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
+import com.bkuc.businessledger.ui.dialog.AddPurchaseDialogFragment
 import com.bkuc.businessledger.ui.dialog.NewSaleDialogFragment
+import com.bkuc.businessledger.utils.renderDaily
+import com.bkuc.businessledger.viewmodel.HomeViewModel
 
 class HomeFragment : Fragment() {
 
@@ -31,15 +38,10 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setupCards()
+        setupQuickActions()
 
         binding.btnNewSale.setOnClickListener {
             NewSaleDialogFragment().show(parentFragmentManager, NewSaleDialogFragment.TAG)
-        }
-
-        parentFragmentManager.setFragmentResultListener(
-            NewSaleDialogFragment.RESULT_KEY, viewLifecycleOwner
-        ) { _, _ ->
-            viewModel.refresh()
         }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
@@ -54,13 +56,73 @@ class HomeFragment : Fragment() {
             binding.cardUnits.tvValue.text = state.unitsInStock
             binding.cardStockValue.tvValue.text = state.stockValue
         }
-        // onViewCreated ke andar, viewModel.uiState.observe ke neeche
+
+        viewModel.chart.observe(viewLifecycleOwner) { c ->
+            binding.tvOverview.text = c.title
+            binding.tvChartValue.text = c.total
+            binding.tvChartProfit.text = c.profit
+            binding.homeChart.renderDaily(c.daily)
+        }
+
         viewModel.message.observe(viewLifecycleOwner) { msg ->
             if (msg != null) {
-                android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                 viewModel.messageShown()
             }
         }
+    }
+
+    private fun setupQuickActions() {
+        binding.qaProduct.setup("Add product", R.drawable.ic_products)
+        binding.qaPurchase.setup("Add purchase", R.drawable.ic_purchases)
+        binding.qaSale.setup("New sale", R.drawable.ic_sales)
+        binding.qaExpense.setup("Add expense", R.drawable.ic_wallet)
+
+        val fm = parentFragmentManager
+
+        binding.qaProduct.root.setOnClickListener {
+            AddProductDialogFragment.newInstance().show(fm, AddProductDialogFragment.TAG)
+        }
+        binding.qaPurchase.root.setOnClickListener {
+            AddPurchaseDialogFragment().show(fm, AddPurchaseDialogFragment.TAG)
+        }
+        binding.qaSale.root.setOnClickListener {
+            NewSaleDialogFragment().show(fm, NewSaleDialogFragment.TAG)
+        }
+        binding.qaExpense.root.setOnClickListener { comingSoon() }
+        binding.btnViewExpenses.setOnClickListener { comingSoon() }
+        binding.btnCategories.setOnClickListener {
+            findNavController().navigate(R.id.categoriesFragment)
+        }
+
+        // Dialogs band hone ke baad dashboard refresh
+        fm.setFragmentResultListener(NewSaleDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, _ ->
+            viewModel.refresh()
+        }
+        fm.setFragmentResultListener(AddPurchaseDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, _ ->
+            viewModel.refresh()
+        }
+        fm.setFragmentResultListener(AddProductDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, b ->
+            viewModel.addProduct(
+                ProductInput(
+                    name = b.getString(AddProductDialogFragment.ARG_NAME)!!,
+                    unit = b.getString(AddProductDialogFragment.ARG_UNIT)?.ifEmpty { null },
+                    category = b.getString(AddProductDialogFragment.ARG_CATEGORY)?.ifEmpty { null },
+                    stock = b.getInt(AddProductDialogFragment.ARG_STOCK),
+                    lowStockLevel = b.getInt(AddProductDialogFragment.ARG_LOW),
+                    purchasePrice = b.getDouble(AddProductDialogFragment.ARG_BUY),
+                    salePrice = b.getDouble(AddProductDialogFragment.ARG_SELL)
+                )
+            )
+        }
+    }
+
+    private fun comingSoon() =
+        Toast.makeText(requireContext(), "Expenses: coming soon", Toast.LENGTH_SHORT).show()
+
+    private fun ItemQuickActionBinding.setup(label: String, @DrawableRes icon: Int) {
+        tvLabel.text = label
+        ivIcon.setImageResource(icon)
     }
 
     private fun setupCards() {
@@ -86,11 +148,8 @@ class HomeFragment : Fragment() {
     }
 
     private fun ItemStatCardBinding.setup(
-        title: String,
-        subtitle: String,
-        @DrawableRes icon: Int,
-        @ColorRes iconColor: Int,
-        @ColorRes bgColor: Int
+        title: String, subtitle: String,
+        @DrawableRes icon: Int, @ColorRes iconColor: Int, @ColorRes bgColor: Int
     ) {
         val ctx = requireContext()
         tvTitle.text = title
@@ -100,12 +159,13 @@ class HomeFragment : Fragment() {
         iconBg.setCardBackgroundColor(ContextCompat.getColor(ctx, bgColor))
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
     override fun onResume() {
         super.onResume()
         viewModel.refresh()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

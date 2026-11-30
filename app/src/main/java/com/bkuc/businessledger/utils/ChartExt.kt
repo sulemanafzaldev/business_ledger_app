@@ -1,13 +1,17 @@
 package com.bkuc.businessledger.utils
 
-
+import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
+import com.github.mikephil.charting.formatter.ValueFormatter
 
 data class ChartPoint(val label: String, val sales: Double, val profit: Double)
 
@@ -41,7 +45,7 @@ fun LineChart.render(points: List<ChartPoint>) {
 
     description.isEnabled = false
     axisRight.isEnabled = false
-    setTouchEnabled(false)            // NestedScrollView mein scroll na ruke
+    setTouchEnabled(false)
     setExtraOffsets(8f, 8f, 8f, 8f)
 
     axisLeft.apply {
@@ -68,6 +72,48 @@ fun LineChart.render(points: List<ChartPoint>) {
         form = Legend.LegendForm.CIRCLE
         textColor = gray
         textSize = 13f
+    }
+
+    invalidate()
+}
+
+// render() ke BAHAR, alag function
+fun BarChart.renderDaily(values: List<Float>) {
+    val set = BarDataSet(
+        values.mapIndexed { i, v -> BarEntry(i.toFloat(), v) }, "Sales"
+    ).apply {
+        color = 0xFF3B82F6.toInt()
+        setDrawValues(false)
+    }
+    data = BarData(set).apply { barWidth = 0.6f }
+
+    description.isEnabled = false
+    legend.isEnabled = false
+    axisRight.isEnabled = false
+    setTouchEnabled(false)
+
+    axisLeft.apply {
+        axisMinimum = 0f
+        setDrawAxisLine(false)
+        gridColor = 0xFFE5E7EB.toInt()
+        textColor = 0xFF6B7280.toInt()
+        enableGridDashedLine(10f, 10f, 0f)
+        valueFormatter = object : ValueFormatter() {
+            override fun getFormattedValue(value: Float) =
+                if (value >= 1000) "${(value / 1000).toInt()}K" else value.toInt().toString()
+        }
+    }
+
+    xAxis.apply {
+        position = XAxis.XAxisPosition.BOTTOM
+        setDrawGridLines(false)
+        setDrawAxisLine(false)
+        granularity = 1f
+        labelCount = 6
+        textColor = 0xFF6B7280.toInt()
+        valueFormatter = object : ValueFormatter() {
+            override fun getFormattedValue(value: Float) = (value.toInt() + 1).toString()
+        }
     }
 
     invalidate()

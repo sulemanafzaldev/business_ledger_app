@@ -16,8 +16,12 @@
         android:id="@+id/salesFragment"
         android:icon="@drawable/ic_sales"
         android:title="@string/str_sales" />
+    <!-- <item
+         android:id="@+id/reportsFragment"
+         android:icon="@drawable/ic_reports"
+         android:title="@string/str_reports" />-->
     <item
-        android:id="@+id/reportsFragment"
-        android:icon="@drawable/ic_reports"
-        android:title="@string/str_reports" />
+        android:id="@+id/moreFragment"
+        android:icon="@drawable/ic_more"
+        android:title="More" />
 </menu>

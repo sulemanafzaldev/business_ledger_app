@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:id="@+id/tvDialogTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add category"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView style="@style/SaleLabel" android:layout_marginTop="18dp" android:text="Category name" />
+        <EditText
+            android:id="@+id/etName"
+            style="@style/SaleInput"
+            android:hint="e.g. Groceries"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords" />
+
+        <TextView style="@style/SaleLabel" android:layout_marginTop="16dp" android:text="Description (optional)" />
+        <EditText
+            android:id="@+id/etDesc"
+            style="@style/SaleInput"
+            android:hint="Short note"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="22dp"
+            android:text="Save category"
+            android:textStyle="bold"
+            app:backgroundTint="@color/brand_blue"
+            app:cornerRadius="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="Cancel"
+            android:textColor="@color/text_primary"
+            app:cornerRadius="8dp"
+            app:strokeColor="@color/divider" />
+    </LinearLayout>
+</ScrollView>
