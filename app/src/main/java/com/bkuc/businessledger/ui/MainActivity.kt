@@ -1,11 +1,15 @@
 package com.bkuc.businessledger.ui
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
+import android.view.View
 import android.widget.PopupMenu
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -64,6 +68,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTopBar() {
+        updateThemeIcon()
+        binding.btnTheme.setOnClickListener { toggleTheme() }
+        binding.btnLanguage.setOnClickListener { showLanguageMenu(it) }
         binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
         //  binding.btnFilter.setOnClickListener { viewModel.onFilterClicked() }
         binding.btnFilter.setOnClickListener { view ->
@@ -87,7 +94,33 @@ class MainActivity : AppCompatActivity() {
         )
         finish()
     }
+    private fun isDark() =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
 
+    private fun updateThemeIcon() {
+        binding.btnTheme.setImageResource(if (isDark()) R.drawable.ic_sun else R.drawable.ic_moon)
+    }
+
+    private fun toggleTheme() {
+        val dark = !isDark()
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("dark", dark).apply()
+        AppCompatDelegate.setDefaultNightMode(
+            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    private fun showLanguageMenu(anchor: View) {
+        val menu = PopupMenu(this, anchor)
+        menu.menu.add("English")
+        menu.menu.add("اردو")
+        menu.setOnMenuItemClickListener { item ->
+            val tag = if (item.title == "English") "en" else "ur"
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            true
+        }
+        menu.show()
+    }
     private fun observeViewModel() {
         viewModel.hasUnreadNotifications.observe(this) { hasUnread ->
             binding.notificationBadge.isVisible = hasUnread

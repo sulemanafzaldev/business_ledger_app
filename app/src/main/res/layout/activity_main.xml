@@ -50,6 +50,26 @@
         android:textSize="17sp"
         android:textStyle="bold" />
 
+    <ImageButton
+        android:id="@+id/btnLanguage"
+        android:layout_width="@dimen/_32sdp"
+        android:layout_height="@dimen/_32sdp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Language"
+        android:padding="6dp"
+        android:src="@drawable/ic_translate"
+        app:tint="#111827" />
+
+    <ImageButton
+        android:id="@+id/btnTheme"
+        android:layout_width="@dimen/_32sdp"
+        android:layout_height="@dimen/_32sdp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Theme"
+        android:padding="6dp"
+        android:src="@drawable/ic_moon"
+        app:tint="#111827" />
+
     <FrameLayout
         android:layout_width="@dimen/_38sdp"
         android:layout_height="@dimen/_38sdp"
@@ -80,6 +100,7 @@
         android:layout_width="@dimen/_22sdp"
         android:layout_height="@dimen/_32sdp"
         android:layout_marginEnd="@dimen/_6sdp"
+        android:visibility="gone"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Filter"
         android:src="@drawable/ic_filter"

@@ -1,0 +1,14 @@
+package com.bkuc.businessledger
+
+import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
+
+class BusinessLedgerApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val dark = getSharedPreferences("setting", MODE_PRIVATE).getBoolean("dark", false)
+        AppCompatDelegate.setDefaultNightMode(
+            if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+}
