@@ -1,6 +1,5 @@
 package com.bkuc.businessledger.adapter
 
-
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -16,6 +15,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class ProductAdapter(
+    private val onView: (Product) -> Unit,
     private val onEdit: (Product) -> Unit,
     private val onDelete: (Product) -> Unit
 ) : ListAdapter<Product, ProductAdapter.VH>(Diff) {
@@ -47,6 +47,7 @@ class ProductAdapter(
         b.tvBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, bg))
         b.tvBadge.setTextColor(ContextCompat.getColor(ctx, fg))
 
+        b.btnView.setOnClickListener { onView(p) }
         b.btnEdit.setOnClickListener { onEdit(p) }
         b.btnDelete.setOnClickListener { onDelete(p) }
     }

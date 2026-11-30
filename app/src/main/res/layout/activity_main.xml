@@ -24,15 +24,15 @@
       app:layout_constraintEnd_toEndOf="parent">
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="@dimen/_36sdp"
-        android:layout_height="@dimen/_36sdp"
+        android:layout_width="@dimen/_32sdp"
+        android:layout_height="@dimen/_32sdp"
         app:cardBackgroundColor="@color/brand_blue"
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp">
 
       <ImageView
-          android:layout_width="26dp"
-          android:layout_height="26dp"
+          android:layout_width="@dimen/_22sdp"
+          android:layout_height="@dimen/_22sdp"
           android:layout_gravity="center"
           android:src="@drawable/ic_logo"
           app:tint="@android:color/white"
@@ -44,35 +44,35 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="@dimen/_8sdp"
         android:text="Business Ledger"
-        android:textColor="#111827"
-        android:textSize="17sp"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_12ssp"
         android:textStyle="bold" />
 
     <ImageButton
         android:id="@+id/btnLanguage"
-        android:layout_width="@dimen/_32sdp"
-        android:layout_height="@dimen/_32sdp"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Language"
-        android:padding="6dp"
+        android:padding="@dimen/_3sdp"
         android:src="@drawable/ic_translate"
-        app:tint="#111827" />
+         />
 
     <ImageButton
         android:id="@+id/btnTheme"
-        android:layout_width="@dimen/_32sdp"
-        android:layout_height="@dimen/_32sdp"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Theme"
-        android:padding="6dp"
+        android:padding="3dp"
         android:src="@drawable/ic_moon"
-        app:tint="#111827" />
+         />
 
     <FrameLayout
-        android:layout_width="@dimen/_38sdp"
-        android:layout_height="@dimen/_38sdp"
+        android:layout_width="@dimen/_34sdp"
+        android:layout_height="@dimen/_34sdp"
         android:layout_marginEnd="@dimen/_6sdp">
 
       <ImageButton

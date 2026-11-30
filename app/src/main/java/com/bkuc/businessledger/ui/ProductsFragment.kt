@@ -12,12 +12,14 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bkuc.businessledger.adapter.ProductAdapter
+import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.databinding.FragmentProductsBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
 import com.bkuc.businessledger.viewmodel.ProductsViewModel
-import io.github.jan.supabase.auth.auth
+import java.text.NumberFormat
+import java.util.Locale
 
 class ProductsFragment : Fragment() {
 
@@ -25,7 +27,10 @@ class ProductsFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: ProductsViewModel by viewModels()
 
+    private val allCategoriesLabel = "All categories"
+
     private val adapter = ProductAdapter(
+        onView = { showDetails(it) },
         onEdit = {
             AddProductDialogFragment.newInstance(it)
                 .show(parentFragmentManager, AddProductDialogFragment.TAG)
@@ -48,33 +53,19 @@ class ProductsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        Toast.makeText(
-            requireContext(),
-            "User: " + (com.bkuc.businessledger.data.SupabaseProvider.client.auth.currentUserOrNull()?.email ?: "NOT LOGGED IN"),
-            Toast.LENGTH_LONG
-        ).show()
         binding.rvProducts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvProducts.adapter = adapter
 
-        // Status filter
-        val statuses = StockStatus.entries.toTypedArray()
-        binding.actvStatus.setAdapter(
-            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, statuses.map { it.label })
-        )
-
-        binding.actvStatus.setText(StockStatus.ALL.label, false)
-        binding.actvStatus.setOnClickListener { binding.actvStatus.showDropDown() }
-        binding.actvStatus.setOnItemClickListener { _, _, pos, _ ->
-            viewModel.onStatusSelected(statuses[pos])
-        }
+        setupCategoryFilter()
+        setupStatusFilter()
 
         binding.etSearch.doAfterTextChanged { viewModel.onSearch(it.toString()) }
 
         binding.btnAddProduct.setOnClickListener {
-            AddProductDialogFragment.newInstance().show(parentFragmentManager, AddProductDialogFragment.TAG)
+            AddProductDialogFragment.newInstance()
+                .show(parentFragmentManager, AddProductDialogFragment.TAG)
         }
 
-        // Result from Add/Edit dialog
         parentFragmentManager.setFragmentResultListener(
             AddProductDialogFragment.RESULT_KEY, viewLifecycleOwner
         ) { _, b ->
@@ -100,9 +91,61 @@ class ProductsFragment : Fragment() {
         }
     }
 
+    private fun setupCategoryFilter() {
+        binding.actvCategory.setText(allCategoriesLabel, false)
+        binding.actvCategory.setOnClickListener { binding.actvCategory.showDropDown() }
+
+        viewModel.categories.observe(viewLifecycleOwner) { list ->
+            val options = listOf(allCategoriesLabel) + list
+            binding.actvCategory.setAdapter(
+                ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, options)
+            )
+            binding.actvCategory.setOnItemClickListener { _, _, pos, _ ->
+                viewModel.onCategorySelected(if (pos == 0) null else options[pos])
+            }
+        }
+    }
+
+    private fun setupStatusFilter() {
+        val statuses = StockStatus.entries.toTypedArray()
+        binding.actvStatus.setAdapter(
+            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, statuses.map { it.label })
+        )
+        binding.actvStatus.setText(StockStatus.ALL.label, false)
+        binding.actvStatus.setOnClickListener { binding.actvStatus.showDropDown() }
+        binding.actvStatus.setOnItemClickListener { _, _, pos, _ ->
+            viewModel.onStatusSelected(statuses[pos])
+        }
+    }
+
+    private fun showDetails(p: Product) {
+        val rs = { v: Double -> "Rs " + NumberFormat.getIntegerInstance(Locale.US).format(v.toLong()) }
+        val message = """
+            Category: ${p.category?.takeIf { it.isNotBlank() } ?: "-"}
+            Purchase price: ${rs(p.purchasePrice)}
+            Sale price: ${rs(p.salePrice)}
+            Profit per unit: ${rs(p.salePrice - p.purchasePrice)}
+
+            In stock: ${p.stock}
+            Low stock alert: ${p.lowStockLevel}
+            Status: ${p.status.label}
+            Stock value: ${rs(p.stock * p.purchasePrice)}
+        """.trimIndent()
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(p.title)
+            .setMessage(message)
+            .setPositiveButton("Close", null)
+            .setNeutralButton("Edit") { _, _ ->
+                AddProductDialogFragment.newInstance(p)
+                    .show(parentFragmentManager, AddProductDialogFragment.TAG)
+            }
+            .show()
+    }
+
     override fun onResume() {
         super.onResume()
-        viewModel.load()   // refresh after sales change stock
+        viewModel.load()
     }
 
     override fun onDestroyView() {
