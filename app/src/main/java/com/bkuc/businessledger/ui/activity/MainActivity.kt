@@ -1,4 +1,4 @@
-package com.bkuc.businessledger.ui
+package com.bkuc.businessledger.ui.activity
 
 import android.content.Intent
 import android.content.res.Configuration

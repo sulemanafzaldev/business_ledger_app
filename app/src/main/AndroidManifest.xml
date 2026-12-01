@@ -15,13 +15,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BusinessLedger">
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.activity.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".ui.auth.AuthActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
 
         </activity>
         <activity
-            android:name=".ui.auth.AuthActivity"
+            android:name=".ui.SplashActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" >
             <intent-filter>

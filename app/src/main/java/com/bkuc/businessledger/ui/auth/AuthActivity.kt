@@ -2,17 +2,14 @@ package com.bkuc.businessledger.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.viewmodel.AuthViewModel
 import com.bkuc.businessledger.databinding.ActivityAuthBinding
-import com.bkuc.businessledger.ui.MainActivity
+import com.bkuc.businessledger.ui.activity.MainActivity
 import com.bkuc.businessledger.viewmodel.AuthState
 
 
