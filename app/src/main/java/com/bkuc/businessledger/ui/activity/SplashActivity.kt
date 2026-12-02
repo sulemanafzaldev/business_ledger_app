@@ -12,6 +12,7 @@ import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivitySplashBinding
 import com.bkuc.businessledger.repo.AuthRepository
 import com.bkuc.businessledger.ui.auth.AuthActivity
+import com.bkuc.businessledger.utils.AppSettings
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -24,6 +25,7 @@ class SplashActivity : AppCompatActivity() {
     private var opened = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppSettings.applyTheme(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivitySplashBinding.inflate(layoutInflater)

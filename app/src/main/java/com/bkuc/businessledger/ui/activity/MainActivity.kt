@@ -20,6 +20,7 @@ import com.bkuc.businessledger.repo.AuthRepository
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
 import com.bkuc.businessledger.ui.auth.AuthActivity
+import com.bkuc.businessledger.utils.AppSettings
 import com.bkuc.businessledger.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -107,7 +108,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleTheme() {
         val dark = !isDark()
-        getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("dark", dark).apply()
+        AppSettings.setDark(this, dark)
         AppCompatDelegate.setDefaultNightMode(
             if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         )

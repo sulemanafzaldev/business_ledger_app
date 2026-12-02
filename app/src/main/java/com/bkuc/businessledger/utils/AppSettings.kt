@@ -1,6 +1,7 @@
 package com.bkuc.businessledger.utils
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 
 object AppSettings {
 
@@ -18,6 +19,11 @@ object AppSettings {
     fun businessName(c: Context): String =
         prefs(c).getString(KEY_NAME, "City Mart") ?: "City Mart"
 
+    fun applyTheme(c: Context) {
+        AppCompatDelegate.setDefaultNightMode(
+            if (isDark(c)) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
     fun setBusinessName(c: Context, name: String) =
         prefs(c).edit().putString(KEY_NAME, name).apply()
 }
