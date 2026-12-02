@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dialog_bg">#0F172A</color>
+    <color name="divider">#334155</color>
+    <color name="white">#050000</color>
+    <color name="black">#FBF8F8</color>
+
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_card_title">#CBD5E1</color>
+    <color name="nav_inactive">#94A3B8</color>
+
+    <color name="icon_blue_bg">#1E3A5F</color>
+    <color name="icon_green">#4ADE80</color>
+    <color name="icon_green_bg">#163B2A</color>
+    <color name="icon_orange_bg">#4A3410</color>
+    <color name="icon_slate">#E2E8F0</color>
+    <color name="icon_slate_bg">#273449</color>
+
+    <color name="info_bg">#1E2A44</color>
+    <color name="total_bg">#1E3A5F</color>
+    <color name="profit_green">#4ADE80</color>
+    <color name="loss_red">#F87171</color>
+
+    <color name="badge_green_bg">#14532D</color>
+    <color name="badge_green_text">#4ADE80</color>
+    <color name="badge_orange_bg">#4A3410</color>
+    <color name="badge_orange_text">#FBBF24</color>
+    <color name="badge_red_bg">#4C1D1D</color>
+    <color name="badge_red_text">#F87171</color>
+</resources>
