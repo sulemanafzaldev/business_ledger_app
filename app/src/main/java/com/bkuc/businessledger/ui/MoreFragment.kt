@@ -39,6 +39,9 @@ class MoreFragment : Fragment() {
         addRow("Expenses", "Coming soon", R.drawable.ic_wallet) {
             Toast.makeText(requireContext(), "Coming soon", Toast.LENGTH_SHORT).show()
         }
+        addRow("Settings", "Business, theme, language and account", R.drawable.ic_settings) {
+            findNavController().navigate(R.id.settingsFragment)
+        }
         addRow("Log out", AuthRepository().currentEmail() ?: "", R.drawable.ic_logout) {
             viewLifecycleOwner.lifecycleScope.launch {
                 AuthRepository().logout()

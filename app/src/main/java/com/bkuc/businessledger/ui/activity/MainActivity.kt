@@ -61,7 +61,9 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setupWithNavController(navController)
 
         navController.addOnDestinationChangedListener { _, dest, _ ->
-            if (dest.id == R.id.categoriesFragment || dest.id == R.id.reportsFragment) {
+            if (dest.id == R.id.categoriesFragment ||
+                dest.id == R.id.reportsFragment ||
+                dest.id == R.id.settingsFragment) {
                 binding.bottomNav.menu.findItem(R.id.moreFragment).isChecked = true
             }
         }
@@ -94,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         )
         finish()
     }
+
     private fun isDark() =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
@@ -121,6 +124,7 @@ class MainActivity : AppCompatActivity() {
         }
         menu.show()
     }
+
     private fun observeViewModel() {
         viewModel.hasUnreadNotifications.observe(this) { hasUnread ->
             binding.notificationBadge.isVisible = hasUnread

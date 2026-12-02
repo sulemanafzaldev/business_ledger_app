@@ -31,6 +31,8 @@ class AuthRepository {
     }
 
     suspend fun logout() = auth.signOut()
-
+    suspend fun changePassword(newPassword: String) {
+        auth.updateUser { password = newPassword }
+    }
     fun currentEmail(): String? = auth.currentUserOrNull()?.email
 }

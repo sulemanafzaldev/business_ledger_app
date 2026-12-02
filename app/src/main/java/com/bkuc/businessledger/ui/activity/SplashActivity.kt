@@ -1,4 +1,4 @@
-package com.bkuc.businessledger.ui
+package com.bkuc.businessledger.ui.activity
 
 import android.content.Intent
 import android.os.Bundle
@@ -11,7 +11,6 @@ import androidx.lifecycle.lifecycleScope
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivitySplashBinding
 import com.bkuc.businessledger.repo.AuthRepository
-import com.bkuc.businessledger.ui.activity.MainActivity
 import com.bkuc.businessledger.ui.auth.AuthActivity
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -39,14 +38,13 @@ class SplashActivity : AppCompatActivity() {
         setupFeatures()
         playAnimations()
 
-        // Splash ke dauran hi check kar lo ke login hai ya nahi
         val loggedIn = lifecycleScope.async {
             runCatching { AuthRepository().isLoggedIn() }.getOrDefault(false)
         }
 
         binding.btnOpen.setOnClickListener { proceed(loggedIn) }
         lifecycleScope.launch {
-            delay(22200)
+            delay(2200)
             proceed(loggedIn)
         }
     }
