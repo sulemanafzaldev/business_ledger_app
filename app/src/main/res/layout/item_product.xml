@@ -107,14 +107,16 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="View"
-            android:src="@drawable/ic_eye" />
+            android:src="@drawable/ic_eye"
+            app:tint="@color/black" />
         <ImageButton
             android:id="@+id/btnEdit"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Edit"
-            android:src="@drawable/ic_edit" />
+            android:src="@drawable/ic_edit"
+            app:tint="@color/black"/>
 
         <ImageButton
             android:id="@+id/btnDelete"
@@ -122,6 +124,7 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Delete"
+            app:tint="@color/black"
             android:src="@drawable/ic_trash" />
     </LinearLayout>
 </LinearLayout>

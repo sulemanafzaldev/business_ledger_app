@@ -45,7 +45,7 @@
             app:icon="@drawable/ic_plus"
             app:iconGravity="textStart"
             app:iconSize="18dp"
-            app:iconTint="@android:color/white" />
+            app:iconTint="@color/white" />
 
         <EditText
             android:id="@+id/etSearch"

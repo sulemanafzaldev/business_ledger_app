@@ -25,8 +25,8 @@
         <item name="android:background">@drawable/bg_input</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textColorHint">#9CA3AF</item>
+        <item name="android:textColor">@color/title_black</item>
+        <item name="android:textColorHint">@color/nav_inactive</item>
         <item name="android:textSize">15sp</item>
         <item name="android:maxLines">1</item>
     </style>

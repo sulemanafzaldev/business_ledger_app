@@ -66,11 +66,13 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Edit"
-            android:src="@drawable/ic_edit" />
+            android:src="@drawable/ic_edit"
+            app:tint="@color/title_black" />
 
         <ImageButton
             android:id="@+id/btnDelete"
             android:layout_width="40dp"
+            app:tint="@color/title_black"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Delete"

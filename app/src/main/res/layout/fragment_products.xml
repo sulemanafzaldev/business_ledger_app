@@ -45,7 +45,7 @@
             app:icon="@drawable/ic_plus"
             app:iconGravity="textStart"
             app:iconSize="18dp"
-            app:iconTint="@android:color/white" />
+            app:iconTint="@color/white" />
 
         <EditText
             android:id="@+id/etSearch"
@@ -70,7 +70,7 @@
             android:drawableEnd="@drawable/ic_chevron_down"
             android:focusable="false"
             android:inputType="none"
-            android:popupBackground="@android:color/white" />
+            android:popupBackground="@color/white" />
 
         <AutoCompleteTextView
             android:id="@+id/actvCategory"
@@ -82,7 +82,7 @@
             android:drawableEnd="@drawable/ic_chevron_down"
             android:focusable="false"
             android:inputType="none"
-            android:popupBackground="@android:color/white" />
+            android:popupBackground="@color/white" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvProducts"
