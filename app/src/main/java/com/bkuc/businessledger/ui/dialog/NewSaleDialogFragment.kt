@@ -144,7 +144,6 @@ class NewSaleDialogFragment : DialogFragment() {
         index: Int, count: Int, line: SaleLine, products: List<Product>
     ): View {
         val b = ItemSaleLineBinding.inflate(layoutInflater, binding.llItems, false)
-
         b.tvItemLabel.text = "Item ${index + 1}"
         b.btnRemove.isVisible = count > 1
         b.btnRemove.setOnClickListener { viewModel.removeLine(line.id) }
@@ -153,18 +152,18 @@ class NewSaleDialogFragment : DialogFragment() {
             ArrayAdapter(
                 requireContext(),
                 android.R.layout.simple_list_item_1,
-                products.map { it.label }
+                products.map { it.title }
             )
         )
-        b.actvProduct.setText(line.product?.label ?: "", false)
+        b.actvProduct.setText(line.product?.title ?: "", false)
         b.etQuantity.setText(line.quantity.toString())
         b.etPrice.setText(if (line.price > 0) num(line.price) else "")
         refreshLineInfo(b, line.id)
 
-        // Listeners values set hone ke BAAD lagte hain
         b.actvProduct.setOnClickListener { b.actvProduct.showDropDown() }
         b.actvProduct.setOnItemClickListener { _, _, pos, _ ->
             val product = products[pos]
+            b.actvProduct.setText(product.title, false)
             viewModel.setProduct(line.id, product)
             b.etPrice.setText(num(product.salePrice))
             refreshLineInfo(b, line.id)

@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp"
+                android:textSize="@dimen/_12ssp"
                 tools:text="Item 1" />
 
             <ImageButton
@@ -51,11 +51,13 @@
             android:id="@+id/actvProduct"
             style="@style/SaleInput"
             android:drawableEnd="@drawable/ic_chevron_down"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
             android:focusable="false"
             android:hint="Select product"
             android:inputType="none"
-            android:popupBackground="@color/surface" />
-
+            android:popupBackground="@color/surface"
+            android:singleLine="true" />
         <TextView
             android:id="@+id/tvStock"
             android:layout_width="wrap_content"
