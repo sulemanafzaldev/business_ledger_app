@@ -4,12 +4,25 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bkuc.businessledger.data.CompleteSaleParams
 import com.bkuc.businessledger.data.Product
+import com.bkuc.businessledger.data.SaleItemParam
 import com.bkuc.businessledger.repo.SalesRepository
 import kotlinx.coroutines.launch
 
-data class SaleSummary(val availableStock: Int, val total: Double, val profit: Double)
+data class SaleLine(
+    val id: Long,
+    val product: Product? = null,
+    val quantity: Int = 1,
+    val price: Double = 0.0
+)
+
+data class SaleTotals(
+    val items: Int = 0,
+    val quantity: Int = 0,
+    val cost: Double = 0.0,
+    val total: Double = 0.0,
+    val profit: Double = 0.0
+)
 
 sealed interface SaveState {
     data object Idle : SaveState
@@ -21,24 +34,24 @@ class NewSaleViewModel : ViewModel() {
 
     private val repository = SalesRepository()
 
-    private val _products = MutableLiveData<List<Product>>()
+    private var nextId = 1L
+    private var current = mutableListOf(SaleLine(nextId++))
+
+    private val _products = MutableLiveData<List<Product>>(emptyList())
     val products: LiveData<List<Product>> = _products
 
-    private val _summary = MutableLiveData(SaleSummary(0, 0.0, 0.0))
-    val summary: LiveData<SaleSummary> = _summary
+    // Sirf tab badalta hai jab item add/remove ho (typing par nahi)
+    private val _lines = MutableLiveData<List<SaleLine>>(current.toList())
+    val lines: LiveData<List<SaleLine>> = _lines
 
-    private val _suggestedPrice = MutableLiveData<String>()
-    val suggestedPrice: LiveData<String> = _suggestedPrice
+    private val _totals = MutableLiveData(SaleTotals())
+    val totals: LiveData<SaleTotals> = _totals
 
     private val _saveState = MutableLiveData<SaveState>(SaveState.Idle)
     val saveState: LiveData<SaveState> = _saveState
 
     private val _message = MutableLiveData<String?>()
     val message: LiveData<String?> = _message
-
-    private var selected: Product? = null
-    private var quantity = 1
-    private var price = 0.0
 
     init {
         loadProducts()
@@ -47,59 +60,94 @@ class NewSaleViewModel : ViewModel() {
     private fun loadProducts() {
         viewModelScope.launch {
             try {
-                _products.value = repository.getProducts().filter { it.stock > 0 }
+                val list = repository.getProducts().filter { it.stock > 0 }
+                _products.value = list
+
+                // Pehle item mein pehla product pehle se chun do
+                val first = current.firstOrNull()
+                if (first != null && first.product == null && list.isNotEmpty()) {
+                    current[0] = first.copy(product = list[0], price = list[0].salePrice)
+                }
+                _lines.value = current.toList()
+                recalculate()
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load products"
             }
         }
     }
 
-    fun onProductSelected(index: Int) {
-        selected = _products.value?.getOrNull(index) ?: return
-        price = selected!!.salePrice
-        _suggestedPrice.value = formatNumber(price)
+    fun productOf(id: Long): Product? = current.firstOrNull { it.id == id }?.product
+
+    fun addLine() {
+        current.add(SaleLine(nextId++))
+        _lines.value = current.toList()
         recalculate()
     }
 
-    fun onQuantityChanged(text: String) {
-        quantity = text.toIntOrNull() ?: 0
+    fun removeLine(id: Long) {
+        if (current.size <= 1) return
+        current.removeAll { it.id == id }
+        _lines.value = current.toList()
         recalculate()
     }
 
-    fun onPriceChanged(text: String) {
-        price = text.toDoubleOrNull() ?: 0.0
+    fun setProduct(id: Long, product: Product) =
+        update(id) { it.copy(product = product, price = product.salePrice) }
+
+    fun setQuantity(id: Long, text: String) =
+        update(id) { it.copy(quantity = text.toIntOrNull() ?: 0) }
+
+    fun setPrice(id: Long, text: String) =
+        update(id) { it.copy(price = text.toDoubleOrNull() ?: 0.0) }
+
+    private fun update(id: Long, change: (SaleLine) -> SaleLine) {
+        val i = current.indexOfFirst { it.id == id }
+        if (i == -1) return
+        current[i] = change(current[i])
         recalculate()
     }
 
     private fun recalculate() {
-        val p = selected ?: return
-        _summary.value = SaleSummary(
-            availableStock = p.stock,
-            total = quantity * price,
-            profit = (price - p.purchasePrice) * quantity
+        val valid = current.filter { it.product != null }
+        _totals.value = SaleTotals(
+            items = current.size,
+            quantity = valid.sumOf { it.quantity },
+            cost = valid.sumOf { it.quantity * it.product!!.purchasePrice },
+            total = valid.sumOf { it.quantity * it.price },
+            profit = valid.sumOf { (it.price - it.product!!.purchasePrice) * it.quantity }
         )
     }
 
-    fun completeSale(dateIso: String, customer: String) {
-        val p = selected
-        when {
-            p == null -> return showMessage("Please select a product")
-            quantity <= 0 -> return showMessage("Enter a valid quantity")
-            quantity > p.stock -> return showMessage("Only ${p.stock} units available")
-            price <= 0 -> return showMessage("Enter a valid sale price")
+    fun completeSale(dateIso: String, customer: String, note: String) {
+        current.forEachIndexed { i, line ->
+            val n = i + 1
+            val p = line.product
+            when {
+                p == null -> return showMessage("Item $n: select a product")
+                line.quantity <= 0 -> return showMessage("Item $n: enter a valid quantity")
+                line.price <= 0 -> return showMessage("Item $n: enter a valid sale price")
+            }
+        }
+
+        // Ek hi product do items mein ho to total quantity stock se zyada na ho
+        val byProduct = current.groupBy { it.product!!.id }
+        for ((_, group) in byProduct) {
+            val product = group.first().product!!
+            if (group.sumOf { it.quantity } > product.stock) {
+                return showMessage("Only ${product.stock} units of ${product.name} available")
+            }
         }
 
         _saveState.value = SaveState.Loading
         viewModelScope.launch {
             try {
-                repository.completeSale(
-                    CompleteSaleParams(
-                        productId = p!!.id,
-                        quantity = quantity,
-                        unitPrice = price,
-                        saleDate = dateIso,
-                        customer = customer.trim().ifEmpty { null }
-                    )
+                repository.completeSaleMulti(
+                    items = current.map {
+                        SaleItemParam(it.product!!.id, it.quantity, it.price)
+                    },
+                    dateIso = dateIso,
+                    customer = customer.trim().ifEmpty { null },
+                    note = note.trim().ifEmpty { null }
                 )
                 _saveState.value = SaveState.Success
             } catch (e: Exception) {
@@ -116,7 +164,4 @@ class NewSaleViewModel : ViewModel() {
     fun messageShown() {
         _message.value = null
     }
-
-    private fun formatNumber(value: Double): String =
-        if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 }

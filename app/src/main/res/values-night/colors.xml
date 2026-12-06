@@ -29,4 +29,6 @@
     <color name="badge_orange_text">#FBBF24</color>
     <color name="badge_red_bg">#4C1D1D</color>
     <color name="badge_red_text">#F87171</color>
+
+    <color name="surface">#1E293B</color>
 </resources>

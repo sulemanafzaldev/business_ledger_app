@@ -24,11 +24,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Enter the details below to update your business records."
+            android:text="Add one or more products to this sale."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
-        <!-- Sale date -->
         <TextView
             style="@style/SaleLabel"
             android:layout_marginTop="18dp"
@@ -42,78 +41,28 @@
             android:importantForAutofill="no"
             android:inputType="none" />
 
-        <!-- Product -->
-        <TextView
-            style="@style/SaleLabel"
-            android:layout_marginTop="16dp"
-            android:text="Product" />
-
-        <AutoCompleteTextView
-            android:id="@+id/actvProduct"
-            style="@style/SaleInput"
-            android:drawableEnd="@drawable/ic_chevron_down"
-            android:focusable="false"
-            android:hint="Select product"
-            android:inputType="none"
-            android:popupBackground="@android:color/white" />
-
-        <!-- Quantity + price -->
+        <!-- Items yahan code se judte hain -->
         <LinearLayout
+            android:id="@+id/llItems"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
+            android:orientation="vertical" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/SaleLabel"
-                    android:text="Quantity" />
-
-                <EditText
-                    android:id="@+id/etQuantity"
-                    style="@style/SaleInput"
-                    android:inputType="number"
-                    android:text="1" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/SaleLabel"
-                    android:text="Sale price / unit" />
-
-                <EditText
-                    android:id="@+id/etPrice"
-                    style="@style/SaleInput"
-                    android:inputType="numberDecimal" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Stock info -->
-        <TextView xmlns:tools="http://schemas.android.com/tools"
-            android:id="@+id/tvStock"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddItem"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_info"
-            android:padding="12dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            tools:ignore="MissingPrefix"
-            tools:text="Available stock: 18 units" />
+            android:text="Add another product"
+            android:textColor="@color/text_primary"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:iconTint="@color/text_primary"
+            app:strokeColor="@color/divider" />
 
-        <!-- Customer -->
         <TextView
             style="@style/SaleLabel"
             android:layout_marginTop="18dp"
@@ -123,9 +72,22 @@
             android:id="@+id/etCustomer"
             style="@style/SaleInput"
             android:hint="Customer name"
+            android:importantForAutofill="no"
             android:inputType="textPersonName|textCapWords" />
 
-        <!-- Total box -->
+        <TextView
+            style="@style/SaleLabel"
+            android:layout_marginTop="16dp"
+            android:text="Sale note (optional)" />
+
+        <EditText
+            android:id="@+id/etNote"
+            style="@style/SaleInput"
+            android:hint="Add a note"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences" />
+
+        <!-- Summary -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -134,9 +96,31 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <LinearLayout style="@style/SummaryRow">
+                <TextView style="@style/SummaryLabel" android:text="Total items" />
+                <TextView android:id="@+id/tvItems" style="@style/SummaryValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SummaryRow">
+                <TextView style="@style/SummaryLabel" android:text="Total quantity" />
+                <TextView android:id="@+id/tvQty" style="@style/SummaryValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/SummaryRow">
+                <TextView style="@style/SummaryLabel" android:text="Total cost" />
+                <TextView android:id="@+id/tvCost" style="@style/SummaryValue" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="#ADADAD" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -158,20 +142,11 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
+            <LinearLayout style="@style/SummaryRow">
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    style="@style/SummaryLabel"
                     android:text="Estimated gross profit"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
+                    android:textSize="12sp" />
                 <TextView
                     android:id="@+id/tvProfit"
                     android:layout_width="wrap_content"
@@ -182,7 +157,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Buttons -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnComplete"
             android:layout_width="match_parent"

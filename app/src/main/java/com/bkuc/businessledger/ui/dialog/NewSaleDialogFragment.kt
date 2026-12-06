@@ -9,13 +9,17 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
 import com.bkuc.businessledger.R
+import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.databinding.DialogNewSaleBinding
+import com.bkuc.businessledger.databinding.ItemSaleLineBinding
 import com.bkuc.businessledger.viewmodel.NewSaleViewModel
+import com.bkuc.businessledger.viewmodel.SaleLine
 import com.bkuc.businessledger.viewmodel.SaveState
 import com.google.android.material.datepicker.MaterialDatePicker
 import java.text.NumberFormat
@@ -56,10 +60,18 @@ class NewSaleDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.etDate.setText(displayFormat.format(dateMillis))
-
         setupDatePicker()
-        setupInputs()
-        setupButtons()
+
+        binding.btnAddItem.setOnClickListener { viewModel.addLine() }
+        binding.btnCancel.setOnClickListener { dismiss() }
+        binding.btnComplete.setOnClickListener {
+            viewModel.completeSale(
+                dateIso = isoFormat.format(dateMillis),
+                customer = binding.etCustomer.text.toString(),
+                note = binding.etNote.text.toString()
+            )
+        }
+
         observeViewModel()
     }
 
@@ -76,52 +88,20 @@ class NewSaleDialogFragment : DialogFragment() {
         }
     }
 
-    private fun setupInputs() {
-        binding.actvProduct.setOnClickListener { binding.actvProduct.showDropDown() }
-        binding.actvProduct.setOnItemClickListener { _, _, position, _ ->
-            viewModel.onProductSelected(position)
-        }
-        binding.etQuantity.doAfterTextChanged { viewModel.onQuantityChanged(it.toString()) }
-        binding.etPrice.doAfterTextChanged { viewModel.onPriceChanged(it.toString()) }
-    }
-
-    private fun setupButtons() {
-        binding.btnCancel.setOnClickListener { dismiss() }
-        binding.btnComplete.setOnClickListener {
-            viewModel.completeSale(
-                dateIso = isoFormat.format(dateMillis),
-                customer = binding.etCustomer.text.toString()
-            )
-        }
-    }
-
     private fun observeViewModel() {
-        viewModel.products.observe(viewLifecycleOwner) { list ->
-            val labels = list.map { it.label }
-            binding.actvProduct.setAdapter(
-                ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
-            )
-            if (list.isNotEmpty() && binding.actvProduct.text.isNullOrEmpty()) {
-                binding.actvProduct.setText(labels[0], false)
-                viewModel.onProductSelected(0)
-            }
-        }
+        // Items sirf add/remove par dobara banti hain
+        viewModel.lines.observe(viewLifecycleOwner) { renderLines(it) }
 
-        viewModel.suggestedPrice.observe(viewLifecycleOwner) { price ->
-            if (binding.etPrice.text.toString() != price) binding.etPrice.setText(price)
-        }
-
-        viewModel.summary.observe(viewLifecycleOwner) { s ->
-            binding.tvStock.text = HtmlCompat.fromHtml(
-                "Available stock: <b>${s.availableStock} units</b>",
-                HtmlCompat.FROM_HTML_MODE_LEGACY
-            )
-            binding.tvTotal.text = rs(s.total)
-            binding.tvProfit.text = rs(s.profit)
+        viewModel.totals.observe(viewLifecycleOwner) { t ->
+            binding.tvItems.text = t.items.toString()
+            binding.tvQty.text = t.quantity.toString()
+            binding.tvCost.text = pkr(t.cost)
+            binding.tvTotal.text = pkr(t.total)
+            binding.tvProfit.text = pkr(t.profit)
             binding.tvProfit.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    if (s.profit >= 0) R.color.profit_green else R.color.loss_red
+                    if (t.profit >= 0) R.color.profit_green else R.color.loss_red
                 )
             )
         }
@@ -152,8 +132,73 @@ class NewSaleDialogFragment : DialogFragment() {
         }
     }
 
-    private fun rs(amount: Double) =
-        "Rs " + NumberFormat.getIntegerInstance(Locale.US).format(amount.toLong())
+    private fun renderLines(lines: List<SaleLine>) {
+        binding.llItems.removeAllViews()
+        val products = viewModel.products.value.orEmpty()
+        lines.forEachIndexed { index, line ->
+            binding.llItems.addView(buildLineView(index, lines.size, line, products))
+        }
+    }
+
+    private fun buildLineView(
+        index: Int, count: Int, line: SaleLine, products: List<Product>
+    ): View {
+        val b = ItemSaleLineBinding.inflate(layoutInflater, binding.llItems, false)
+
+        b.tvItemLabel.text = "Item ${index + 1}"
+        b.btnRemove.isVisible = count > 1
+        b.btnRemove.setOnClickListener { viewModel.removeLine(line.id) }
+
+        b.actvProduct.setAdapter(
+            ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_list_item_1,
+                products.map { it.label }
+            )
+        )
+        b.actvProduct.setText(line.product?.label ?: "", false)
+        b.etQuantity.setText(line.quantity.toString())
+        b.etPrice.setText(if (line.price > 0) num(line.price) else "")
+        refreshLineInfo(b, line.id)
+
+        // Listeners values set hone ke BAAD lagte hain
+        b.actvProduct.setOnClickListener { b.actvProduct.showDropDown() }
+        b.actvProduct.setOnItemClickListener { _, _, pos, _ ->
+            val product = products[pos]
+            viewModel.setProduct(line.id, product)
+            b.etPrice.setText(num(product.salePrice))
+            refreshLineInfo(b, line.id)
+        }
+        b.etQuantity.doAfterTextChanged {
+            viewModel.setQuantity(line.id, it.toString())
+            refreshLineInfo(b, line.id)
+        }
+        b.etPrice.doAfterTextChanged {
+            viewModel.setPrice(line.id, it.toString())
+            refreshLineInfo(b, line.id)
+        }
+        return b.root
+    }
+
+    private fun refreshLineInfo(b: ItemSaleLineBinding, lineId: Long) {
+        val stock = viewModel.productOf(lineId)?.stock
+        b.tvStock.text = HtmlCompat.fromHtml(
+            "Available stock: <b>${stock ?: 0} units</b>",
+            HtmlCompat.FROM_HTML_MODE_LEGACY
+        )
+        val qty = b.etQuantity.text.toString().toIntOrNull() ?: 0
+        val price = b.etPrice.text.toString().toDoubleOrNull() ?: 0.0
+        b.tvLineTotal.text = HtmlCompat.fromHtml(
+            "Line total <b>${pkr(qty * price)}</b>",
+            HtmlCompat.FROM_HTML_MODE_LEGACY
+        )
+    }
+
+    private fun pkr(amount: Double) =
+        "PKR " + NumberFormat.getIntegerInstance(Locale.US).format(amount.toLong())
+
+    private fun num(v: Double) =
+        if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
 
     override fun onDestroyView() {
         super.onDestroyView()

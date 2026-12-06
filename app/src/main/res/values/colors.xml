@@ -32,4 +32,6 @@
     <color name="badge_red_bg">#FEE2E2</color>
     <color name="badge_red_text">#DC2626</color>
 
+    <color name="surface">#FFFFFF</color>
+
 </resources>
