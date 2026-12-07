@@ -144,7 +144,7 @@ class NewSaleDialogFragment : DialogFragment() {
         index: Int, count: Int, line: SaleLine, products: List<Product>
     ): View {
         val b = ItemSaleLineBinding.inflate(layoutInflater, binding.llItems, false)
-        b.tvItemLabel.text = "Item ${index + 1}"
+        b.tvItemLabel.text = getString(R.string.str_item, index + 1)
         b.btnRemove.isVisible = count > 1
         b.btnRemove.setOnClickListener { viewModel.removeLine(line.id) }
 

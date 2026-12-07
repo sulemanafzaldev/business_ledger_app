@@ -32,6 +32,16 @@
     <color name="badge_red_bg">#FEE2E2</color>
     <color name="badge_red_text">#DC2626</color>
 
+    <color name="drawer_bg">#FFFFFF</color>
+    <color name="drawer_title">#111827</color>
+    <color name="drawer_text">#4B5563</color>
+    <color name="drawer_muted">#6B7280</color>
+    <color name="drawer_divider">#E5E7EB</color>
+    <color name="drawer_selected_bg">#EFF6FF</color>
+    <color name="drawer_selected_text">#2563EB</color>
+    <color name="drawer_logo_bg">#DBEAFE</color>
+
+
     <color name="surface">#FFFFFF</color>
 
 </resources>
