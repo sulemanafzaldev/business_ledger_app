@@ -54,6 +54,7 @@
             android:drawablePadding="8dp"
             android:ellipsize="end"
             android:focusable="false"
+            android:background="@color/divider"
             android:hint="Select product"
             android:inputType="none"
             android:popupBackground="@color/surface"
@@ -84,6 +85,7 @@
                 <EditText
                     android:id="@+id/etQuantity"
                     style="@style/SaleInput"
+                    android:background="@color/divider"
                     android:importantForAutofill="no"
                     android:inputType="number" />
             </LinearLayout>
@@ -100,6 +102,7 @@
                     android:id="@+id/etPrice"
                     style="@style/SaleInput"
                     android:importantForAutofill="no"
+                    android:background="@color/divider"
                     android:inputType="numberDecimal" />
             </LinearLayout>
         </LinearLayout>

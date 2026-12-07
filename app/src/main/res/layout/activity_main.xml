@@ -88,8 +88,9 @@
           android:background="?attr/selectableItemBackgroundBorderless"
           android:contentDescription="Theme"
           android:padding="3dp"
+          app:tint="@color/black"
           android:src="@drawable/ic_moon"
-          android:visibility="gone" />
+          android:visibility="visible" />
 
       <FrameLayout
           android:layout_width="@dimen/_34sdp"

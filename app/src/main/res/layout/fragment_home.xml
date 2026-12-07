@@ -56,7 +56,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="New sale"
-            android:textColor="@android:color/white"
+            android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="@color/brand_blue"
@@ -65,7 +65,7 @@
             app:iconGravity="textStart"
             app:iconPadding="10dp"
             app:iconSize="18dp"
-            app:iconTint="@android:color/white" />
+            app:iconTint="@color/white" />
 
         <!-- Row 1 -->
         <LinearLayout

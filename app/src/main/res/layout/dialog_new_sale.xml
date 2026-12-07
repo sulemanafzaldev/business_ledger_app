@@ -38,6 +38,7 @@
             style="@style/SaleInput"
             android:drawableEnd="@drawable/ic_calendar"
             android:focusable="false"
+            android:background="@color/divider"
             android:importantForAutofill="no"
             android:inputType="none" />
 
@@ -66,12 +67,14 @@
         <TextView
             style="@style/SaleLabel"
             android:layout_marginTop="18dp"
+            android:background="@color/divider"
             android:text="Customer (optional)" />
 
         <EditText
             android:id="@+id/etCustomer"
             style="@style/SaleInput"
             android:hint="Customer name"
+            android:background="@color/divider"
             android:importantForAutofill="no"
             android:inputType="textPersonName|textCapWords" />
 
@@ -84,6 +87,8 @@
             android:id="@+id/etNote"
             style="@style/SaleInput"
             android:hint="Add a note"
+            android:background="@color/divider"
+
             android:importantForAutofill="no"
             android:inputType="textCapSentences" />
 
