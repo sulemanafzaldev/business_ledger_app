@@ -2,14 +2,11 @@ package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Category
 import com.bkuc.businessledger.data.CategoryInput
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Order
 
 
-class CategoriesRepository {
-
-    private val db get() = SupabaseProvider.client.postgrest
+class CategoriesRepository(private val db: Postgrest) {
 
     suspend fun list(): List<Category> =
         db.from("categories")

@@ -1,55 +1,66 @@
 # Business Ledger
 
-A mobile app for small businesses to manage products, purchases, sales and profit reports in one place. Built with Kotlin, MVVM and Supabase.
+Business Ledger is an Android app for small businesses to manage inventory, purchases, sales, and reports. It is built with Kotlin, XML layouts, MVVM, and Supabase.
 
 ## Features
 
-- **Home dashboard:** monthly sales, gross profit, net profit, today's sales, products, categories, units in stock and stock value
-- **Products:** add, edit, delete, search and filter by stock status (In stock / Low stock / Out of stock)
-- **Purchases:** record incoming stock, stock increases automatically
-- **Sales:** record sales with live total and profit, stock decreases automatically
-- **Reports:** Today / This week / This month / Previous month, monthly performance chart, best sellers and stock valuation
+- **Dashboard:** monthly sales, gross and net profit, today's sales, inventory counts, stock value, and a monthly chart
+- **Products:** add, edit, delete, search, and filter by category or stock status
+- **Purchases:** record incoming stock and update inventory
+- **Sales:** record sales with totals and profit; stock is updated by the Supabase sale function
+- **Reports:** filter sales and expenses by date range, view best sellers, and review stock valuation
+- **Authentication:** sign up, sign in, password updates, and sign out with Supabase Auth
+- **Expenses:** record and review expenses; expenses are included in net profit reports
 
 ## Tech stack
 
 | Area | Technology |
 |---|---|
 | Language | Kotlin |
-| Architecture | MVVM (View, ViewModel, Repository) |
-| UI | XML layouts, Material Design 3, Navigation Component |
-| Backend | Supabase (PostgreSQL) |
+| Architecture | MVVM with repositories and a small application dependency container |
+| UI | XML layouts, Material Components, Navigation Component, View Binding |
+| Backend | Supabase Auth and PostgreSQL/PostgREST |
 | Charts | MPAndroidChart |
 
 ## Project structure
 
-```
-com.bkuc.businessledger
-├── data        # Supabase client, models, repositories
-├── ui          # Fragments, ViewModels, adapters
-│   └── dialog  # New sale / Add purchase dialogs
-└── MainActivity.kt
+```text
+app/src/main/java/com/bkuc/businessledger/
+├── adapter/       RecyclerView adapters
+├── data/          Supabase client configuration and serializable models
+├── di/            Application dependency container and ViewModel factory
+├── repo/          Supabase-backed repositories
+├── ui/            Fragments, activities, authentication, and dialogs
+├── utils/         Formatting, chart, and settings helpers
+└── viewmodel/     Screen state and business presentation logic
+
+app/src/main/res/  XML layouts, navigation, menus, themes, and drawables
+app/src/test/      Local unit tests
+app/src/androidTest/ Instrumented Android tests
+gradle/            Wrapper and dependency version catalog
 ```
 
-## Setup
+## Supabase setup
 
-1. Clone the repository and open it in Android Studio.
-2. Create a project on [Supabase](https://supabase.com) and run the SQL for the `products`, `sales`, `purchases` and `expenses` tables and the `complete_sale` and `add_purchase` functions.
-3. Open `SupabaseProvider.kt` and set your own values:
-   ```kotlin
-   supabaseUrl = "https://YOUR_PROJECT.supabase.co"
-   supabaseKey = "YOUR_ANON_KEY"
+1. Open the project in Android Studio and let Gradle sync.
+2. Create a Supabase project and configure the `products`, `sales`, `purchases`, and `expenses` tables plus the `complete_sale` and `add_purchase` database functions. The SQL schema is managed separately and is not included in this repository.
+3. Add your project URL and **publishable** key to the root `local.properties` file (which is ignored by Git):
+
+   ```properties
+   supabase.url=https://YOUR_PROJECT.supabase.co
+   supabase.publishableKey=YOUR_SUPABASE_PUBLISHABLE_KEY
    ```
-4. Sync Gradle and run the app.
 
-> Only use the public **anon / publishable** key in the app. Never put the `service_role` key in the code.
+   For CI, set the `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables, or pass them as Gradle project properties. These take precedence over `local.properties`.
+4. Build and run the `app` configuration.
+
+The app only needs a Supabase publishable/anon key. Never use a `service_role` key in a mobile app. The URL and publishable key are compiled into the app and should be treated as public client configuration; secure access with Supabase Row Level Security policies.
 
 ## Roadmap
 
-- Add expenses screen
-- User login with Supabase Auth
-- Export reports to PDF / Excel
-- Barcode scanning
-- Offline mode
+- Export reports to PDF or Excel
+- Add barcode scanning
+- Add offline support
 
 ## Author
 

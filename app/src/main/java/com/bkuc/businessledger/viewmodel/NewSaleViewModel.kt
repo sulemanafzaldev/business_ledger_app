@@ -30,9 +30,7 @@ sealed interface SaveState {
     data object Success : SaveState
 }
 
-class NewSaleViewModel : ViewModel() {
-
-    private val repository = SalesRepository()
+class NewSaleViewModel(private val repository: SalesRepository) : ViewModel() {
 
     private var nextId = 1L
     private var current = mutableListOf(SaleLine(nextId++))

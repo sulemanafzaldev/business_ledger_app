@@ -62,9 +62,3 @@ data class SaleRow(
     val profit: Double,
     @SerialName("sale_date") val saleDate: String
 )
-
-@Serializable
-data class ExpenseRow(
-    val amount: Double,
-    @SerialName("expense_date") val expenseDate: String
-)

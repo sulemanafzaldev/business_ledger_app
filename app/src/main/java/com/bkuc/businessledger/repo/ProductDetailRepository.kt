@@ -3,14 +3,11 @@ package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Purchase
 import com.bkuc.businessledger.data.Sale
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 
-class ProductDetailRepository {
-
-    private val db get() = SupabaseProvider.client.postgrest
+class ProductDetailRepository(private val db: Postgrest) {
 
     suspend fun purchases(productId: String): List<Purchase> =
         db.from("purchases")

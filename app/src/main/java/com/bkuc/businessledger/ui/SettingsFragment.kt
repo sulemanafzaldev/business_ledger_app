@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import androidx.lifecycle.lifecycleScope
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.FragmentSettingsBinding
@@ -29,7 +30,7 @@ class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: SettingsViewModel by viewModels()
+    private val viewModel: SettingsViewModel by viewModels { appContainer.viewModelFactory }
 
     private lateinit var nameRow: ItemMoreRowBinding
     private lateinit var languageRow: ItemMoreRowBinding

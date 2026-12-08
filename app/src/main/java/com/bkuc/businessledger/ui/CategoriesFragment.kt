@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bkuc.businessledger.adapter.CategoryAdapter
 import com.bkuc.businessledger.data.CategoryInput
@@ -20,7 +21,7 @@ class CategoriesFragment : Fragment() {
 
     private var _binding: FragmentCategoriesBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: CategoriesViewModel by viewModels()
+    private val viewModel: CategoriesViewModel by viewModels { appContainer.viewModelFactory }
 
     private val adapter = CategoryAdapter(
         onEdit = {

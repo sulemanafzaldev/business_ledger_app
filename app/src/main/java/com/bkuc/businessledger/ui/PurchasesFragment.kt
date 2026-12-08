@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.adapter.PurchaseAdapter
@@ -26,7 +27,7 @@ class PurchasesFragment : Fragment() {
 
     private var _binding: FragmentPurchasesBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: PurchasesViewModel by viewModels()
+    private val viewModel: PurchasesViewModel by viewModels { appContainer.viewModelFactory }
     private val adapter = PurchaseAdapter()
 
     override fun onCreateView(

@@ -1,12 +1,10 @@
 package com.bkuc.businessledger.data
 
-import io.github.jan.supabase.postgrest.postgrest
-import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ExpenseItem(
+data class ExpenseRow(
     val id: String,
     val title: String? = null,
     val amount: Double,
@@ -19,16 +17,3 @@ data class ExpenseInput(
     val amount: Double,
     @SerialName("expense_date") val expenseDate: String
 )
-
-class ExpensesRepository {
-    private val db get() = SupabaseProvider.client.postgrest
-
-    suspend fun add(input: ExpenseInput) {
-        db.from("expenses").insert(input)
-    }
-
-    suspend fun list(): List<ExpenseItem> =
-        db.from("expenses")
-            .select { order("expense_date", Order.DESCENDING) }
-            .decodeList<ExpenseItem>()
-}

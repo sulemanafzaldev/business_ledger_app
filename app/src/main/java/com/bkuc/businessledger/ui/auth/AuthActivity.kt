@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.bkuc.businessledger.di.appContainer
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.bkuc.businessledger.R
@@ -16,7 +17,7 @@ import com.bkuc.businessledger.viewmodel.AuthState
 class AuthActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAuthBinding
-    private val viewModel: AuthViewModel by viewModels()
+    private val viewModel: AuthViewModel by viewModels { appContainer.viewModelFactory }
     private var registerMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

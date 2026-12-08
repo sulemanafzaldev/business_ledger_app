@@ -3,12 +3,9 @@ package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.ProductInput
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.Postgrest
 
-class ProductsRepository {
-
-    private val db get() = SupabaseProvider.client.postgrest
+class ProductsRepository(private val db: Postgrest) {
 
     suspend fun getProducts(): List<Product> =
         db.from("products").select().decodeList<Product>()

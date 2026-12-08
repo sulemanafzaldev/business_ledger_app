@@ -4,17 +4,14 @@ import com.bkuc.businessledger.data.CompleteSaleParams
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.Sale
 import com.bkuc.businessledger.data.SaleItemParam
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class SalesRepository {
-
-    private val db get() = SupabaseProvider.client.postgrest
+class SalesRepository(private val db: Postgrest) {
 
     suspend fun getProducts(): List<Product> =
         db.from("products").select().decodeList<Product>()

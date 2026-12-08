@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.bkuc.businessledger.databinding.ItemDrawerRowBinding
@@ -26,7 +25,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
-import com.bkuc.businessledger.repo.AuthRepository
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.utils.AppSettings
 import com.bkuc.businessledger.viewmodel.MainViewModel
@@ -37,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private val viewModel: MainViewModel by viewModels()
+    private val authRepository get() = application.appContainer.authRepository
 
     private val drawerRows = mutableMapOf<Int, ItemDrawerRowBinding>()
     private val bottomDestinations = setOf(
@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         setupDrawer()
         setupTopBar()
         lifecycleScope.launch {
-            if (!AuthRepository().isLoggedIn()) goToAuth()
+            if (!authRepository.isLoggedIn()) goToAuth()
         }
         observeViewModel()
     }
@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { _, dest, _ ->
             if (dest.id == R.id.categoriesFragment ||
+                dest.id == R.id.expensesFragment ||
                 dest.id == R.id.reportsFragment ||
                 dest.id == R.id.settingsFragment
             ) {
@@ -99,9 +100,7 @@ class MainActivity : AppCompatActivity() {
         addDrawerRow(binding.llWorkspace, "Sales", R.drawable.ic_sales, R.id.salesFragment)
         addDrawerRow(binding.llWorkspace, "Reports", R.drawable.ic_reports, R.id.reportsFragment)
 
-        addDrawerRow(binding.llManage, "Expenses", R.drawable.ic_wallet, null) {
-            Toast.makeText(this, "Coming soon", Toast.LENGTH_SHORT).show()
-        }
+        addDrawerRow(binding.llManage, "Expenses", R.drawable.ic_wallet, R.id.expensesFragment)
         addDrawerRow(binding.llManage, "Categories", R.drawable.ic_tag, R.id.categoriesFragment)
         addDrawerRow(binding.llManage, "Settings", R.drawable.ic_filter, R.id.settingsFragment)
 
@@ -179,11 +178,11 @@ class MainActivity : AppCompatActivity() {
         binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
         binding.btnFilter.setOnClickListener { view ->
             val menu = PopupMenu(this, view)
-            menu.menu.add(AuthRepository().currentEmail() ?: "Account").isEnabled = false
+            menu.menu.add(authRepository.currentEmail() ?: "Account").isEnabled = false
             menu.menu.add("Log out")
             menu.setOnMenuItemClickListener { item ->
                 if (item.title == "Log out") {
-                    lifecycleScope.launch { AuthRepository().logout(); goToAuth() }
+                    lifecycleScope.launch { authRepository.logout(); goToAuth() }
                 }
                 true
             }

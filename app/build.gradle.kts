@@ -1,7 +1,26 @@
+import java.io.StringReader
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+val localProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.orNull?.let { load(StringReader(it)) }
+}
+
+fun configuredValue(projectProperty: String, localProperty: String): String =
+    providers.gradleProperty(projectProperty).orNull
+        ?: providers.environmentVariable(projectProperty).orNull
+        ?: localProperties.getProperty(localProperty).orEmpty()
+
+fun asBuildConfigString(value: String): String =
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+val supabaseUrl = configuredValue("SUPABASE_URL", "supabase.url")
+val supabasePublishableKey = configuredValue("SUPABASE_PUBLISHABLE_KEY", "supabase.publishableKey")
 
 android {
     namespace = "com.bkuc.businessledger"
@@ -16,6 +35,13 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        buildConfigField("String", "SUPABASE_URL", asBuildConfigString(supabaseUrl))
+        buildConfigField(
+            "String",
+            "SUPABASE_PUBLISHABLE_KEY",
+            asBuildConfigString(supabasePublishableKey)
+        )
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -29,6 +55,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

@@ -11,9 +11,7 @@ import kotlinx.coroutines.launch
 
 data class SalesSummary(val total: Double, val profit: Double, val units: Int)
 
-class SalesViewModel : ViewModel() {
-
-    private val repository = SalesRepository()
+class SalesViewModel(private val repository: SalesRepository) : ViewModel() {
 
     private var all = listOf<Sale>()
     private var query = ""

@@ -8,9 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.bkuc.businessledger.repo.AuthRepository
 import kotlinx.coroutines.launch
 
-class SettingsViewModel : ViewModel() {
-
-    private val auth = AuthRepository()
+class SettingsViewModel(private val auth: AuthRepository) : ViewModel() {
 
     val email: String = auth.currentEmail() ?: ""
 

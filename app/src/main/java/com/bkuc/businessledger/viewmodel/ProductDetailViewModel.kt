@@ -16,9 +16,7 @@ data class ProductDetailUi(
     val averageCost: Double?   // purchases se nikla hua, na ho to null
 )
 
-class ProductDetailViewModel : ViewModel() {
-
-    private val repo = ProductDetailRepository()
+class ProductDetailViewModel(private val repo: ProductDetailRepository) : ViewModel() {
     private var loaded = false
 
     private val _ui = MutableLiveData<ProductDetailUi>()

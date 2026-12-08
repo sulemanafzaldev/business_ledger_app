@@ -10,7 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivitySplashBinding
-import com.bkuc.businessledger.repo.AuthRepository
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.utils.AppSettings
 import kotlinx.coroutines.Deferred
@@ -41,7 +41,7 @@ class SplashActivity : AppCompatActivity() {
         playAnimations()
 
         val loggedIn = lifecycleScope.async {
-            runCatching { AuthRepository().isLoggedIn() }.getOrDefault(false)
+            runCatching { application.appContainer.authRepository.isLoggedIn() }.getOrDefault(false)
         }
 
         binding.btnOpen.setOnClickListener { proceed(loggedIn) }

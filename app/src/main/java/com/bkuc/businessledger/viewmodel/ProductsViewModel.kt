@@ -11,10 +11,10 @@ import com.bkuc.businessledger.repo.CategoriesRepository
 import com.bkuc.businessledger.repo.ProductsRepository
 import kotlinx.coroutines.launch
 
-class ProductsViewModel : ViewModel() {
-
-    private val repository = ProductsRepository()
-    private val categoriesRepo = CategoriesRepository()
+class ProductsViewModel(
+    private val repository: ProductsRepository,
+    private val categoriesRepo: CategoriesRepository
+) : ViewModel() {
 
     private var all = listOf<Product>()
     private var query = ""

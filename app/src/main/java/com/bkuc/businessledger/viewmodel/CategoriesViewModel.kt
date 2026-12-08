@@ -10,9 +10,7 @@ import com.bkuc.businessledger.data.CategoryInput
 import com.bkuc.businessledger.repo.CategoriesRepository
 import kotlinx.coroutines.launch
 
-class CategoriesViewModel : ViewModel() {
-
-    private val repo = CategoriesRepository()
+class CategoriesViewModel(private val repo: CategoriesRepository) : ViewModel() {
     private var all = listOf<Category>()
     private var query = ""
 

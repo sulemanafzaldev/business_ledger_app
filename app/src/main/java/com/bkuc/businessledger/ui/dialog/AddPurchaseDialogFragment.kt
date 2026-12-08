@@ -12,9 +12,8 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.lifecycleScope
-import com.bkuc.businessledger.repo.ProductsRepository
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.data.Product
-import com.bkuc.businessledger.repo.PurchasesRepository
 import com.bkuc.businessledger.databinding.DialogAddPurchaseBinding
 import com.bkuc.businessledger.utils.formatRs
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -28,8 +27,8 @@ class AddPurchaseDialogFragment : DialogFragment() {
     private var _binding: DialogAddPurchaseBinding? = null
     private val binding get() = _binding!!
 
-    private val productsRepo = ProductsRepository()
-    private val purchasesRepo = PurchasesRepository()
+    private val productsRepo get() = requireContext().appContainer.productsRepository
+    private val purchasesRepo get() = requireContext().appContainer.purchasesRepository
 
     private var products = listOf<Product>()
     private var selected: Product? = null

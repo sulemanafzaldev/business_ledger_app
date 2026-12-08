@@ -15,9 +15,7 @@ sealed interface AuthState {
     data class Error(val text: String) : AuthState
 }
 
-class AuthViewModel : ViewModel() {
-
-    private val repo = AuthRepository()
+class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
 
     private val _state = MutableLiveData<AuthState>(AuthState.Idle)
     val state: LiveData<AuthState> = _state

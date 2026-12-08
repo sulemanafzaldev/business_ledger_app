@@ -14,6 +14,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.Purchase
@@ -31,7 +32,7 @@ class ProductDetailDialogFragment : DialogFragment() {
 
     private var _binding: DialogProductDetailBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ProductDetailViewModel by viewModels()
+    private val viewModel: ProductDetailViewModel by viewModels { appContainer.viewModelFactory }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?

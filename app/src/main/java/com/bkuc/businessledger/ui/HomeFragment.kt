@@ -11,6 +11,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import androidx.navigation.fragment.findNavController
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.ProductInput
@@ -19,6 +20,7 @@ import com.bkuc.businessledger.databinding.ItemQuickActionBinding
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
 import com.bkuc.businessledger.ui.dialog.AddPurchaseDialogFragment
+import com.bkuc.businessledger.ui.dialog.AddExpenseDialogFragment
 import com.bkuc.businessledger.ui.dialog.NewSaleDialogFragment
 import com.bkuc.businessledger.utils.renderDaily
 import com.bkuc.businessledger.viewmodel.HomeViewModel
@@ -27,7 +29,7 @@ class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by viewModels { appContainer.viewModelFactory }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -89,8 +91,10 @@ class HomeFragment : Fragment() {
         binding.qaSale.root.setOnClickListener {
             NewSaleDialogFragment().show(fm, NewSaleDialogFragment.TAG)
         }
-        binding.qaExpense.root.setOnClickListener { comingSoon() }
-        binding.btnViewExpenses.setOnClickListener { comingSoon() }
+        binding.qaExpense.root.setOnClickListener {
+            AddExpenseDialogFragment().show(fm, AddExpenseDialogFragment.TAG)
+        }
+        binding.btnViewExpenses.setOnClickListener { openExpenses() }
         binding.btnCategories.setOnClickListener {
             findNavController().navigate(R.id.categoriesFragment)
         }
@@ -101,6 +105,13 @@ class HomeFragment : Fragment() {
         }
         fm.setFragmentResultListener(AddPurchaseDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, _ ->
             viewModel.refresh()
+        }
+        fm.setFragmentResultListener(AddExpenseDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, result ->
+            viewModel.addExpense(
+                title = result.getString(AddExpenseDialogFragment.ARG_TITLE).orEmpty(),
+                amount = result.getDouble(AddExpenseDialogFragment.ARG_AMOUNT),
+                expenseDate = result.getString(AddExpenseDialogFragment.ARG_DATE).orEmpty()
+            )
         }
         fm.setFragmentResultListener(AddProductDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, b ->
             viewModel.addProduct(
@@ -117,8 +128,8 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun comingSoon() =
-        Toast.makeText(requireContext(), "Expenses: coming soon", Toast.LENGTH_SHORT).show()
+    private fun openExpenses() =
+        findNavController().navigate(R.id.expensesFragment)
 
     private fun ItemQuickActionBinding.setup(label: String, @DrawableRes icon: Int) {
         tvLabel.text = label

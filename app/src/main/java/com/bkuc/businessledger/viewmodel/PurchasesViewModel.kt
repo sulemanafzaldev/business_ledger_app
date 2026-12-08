@@ -10,9 +10,7 @@ import kotlinx.coroutines.launch
 
 data class PurchaseSummary(val total: Double, val count: Int, val units: Int)
 
-class PurchasesViewModel : ViewModel() {
-
-    private val repository = PurchasesRepository()
+class PurchasesViewModel(private val repository: PurchasesRepository) : ViewModel() {
 
     private var all = listOf<Purchase>()
     private var query = ""

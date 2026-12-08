@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bkuc.businessledger.adapter.ProductAdapter
 import com.bkuc.businessledger.data.Product
@@ -26,7 +27,7 @@ class ProductsFragment : Fragment() {
 
     private var _binding: FragmentProductsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ProductsViewModel by viewModels()
+    private val viewModel: ProductsViewModel by viewModels { appContainer.viewModelFactory }
 
     private val allCategoriesLabel = "All categories"
 

@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.FragmentReportsBinding
 import com.bkuc.businessledger.databinding.ItemBestSellerBinding
@@ -27,7 +28,7 @@ class ReportsFragment : Fragment() {
 
     private var _binding: FragmentReportsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ReportsViewModel by viewModels()
+    private val viewModel: ReportsViewModel by viewModels { appContainer.viewModelFactory }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?

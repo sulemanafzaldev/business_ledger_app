@@ -5,8 +5,10 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bkuc.businessledger.data.ProductInput
+import com.bkuc.businessledger.data.ExpenseInput
 import com.bkuc.businessledger.repo.CategoriesRepository
 import com.bkuc.businessledger.repo.DashboardRepository
+import com.bkuc.businessledger.repo.ExpensesRepository
 import com.bkuc.businessledger.repo.ProductsRepository
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -35,11 +37,12 @@ data class HomeChart(
     val daily: List<Float>
 )
 
-class HomeViewModel : ViewModel() {
-
-    private val repository = DashboardRepository()
-    private val productsRepo = ProductsRepository()
-    private val categoriesRepo = CategoriesRepository()
+class HomeViewModel(
+    private val repository: DashboardRepository,
+    private val productsRepo: ProductsRepository,
+    private val categoriesRepo: CategoriesRepository,
+    private val expensesRepo: ExpensesRepository
+) : ViewModel() {
 
     private val _uiState = MutableLiveData(emptyState())
     val uiState: LiveData<HomeUiState> = _uiState
@@ -112,6 +115,24 @@ class HomeViewModel : ViewModel() {
                 refresh()
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not save product"
+            }
+        }
+    }
+
+    fun addExpense(title: String, amount: Double, expenseDate: String) {
+        if (!amount.isFinite() || amount <= 0.0) {
+            _message.value = "Enter an amount greater than zero"
+            return
+        }
+        viewModelScope.launch {
+            try {
+                expensesRepo.add(
+                    ExpenseInput(title.trim().ifEmpty { null }, amount, expenseDate)
+                )
+                _message.value = "Expense added"
+                refresh()
+            } catch (e: Exception) {
+                _message.value = e.message ?: "Could not save expense"
             }
         }
     }

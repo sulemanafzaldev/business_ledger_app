@@ -1,16 +1,13 @@
 package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Purchase
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-class PurchasesRepository {
-
-    private val db get() = SupabaseProvider.client.postgrest
+class PurchasesRepository(private val db: Postgrest) {
 
     suspend fun getPurchases(): List<Purchase> =
         db.from("purchases")

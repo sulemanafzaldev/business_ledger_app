@@ -34,11 +34,11 @@ data class ReportUi(
     val stock: List<Product> = emptyList()
 )
 
-class ReportsViewModel : ViewModel() {
-
-    private val salesRepo = SalesRepository()
-    private val dashRepo = DashboardRepository()
-    private val productsRepo = ProductsRepository()
+class ReportsViewModel(
+    private val salesRepo: SalesRepository,
+    private val dashRepo: DashboardRepository,
+    private val productsRepo: ProductsRepository
+) : ViewModel() {
 
     private var sales = listOf<Sale>()
     private var expenses = listOf<ExpenseRow>()

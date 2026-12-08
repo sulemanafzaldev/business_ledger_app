@@ -1,13 +1,10 @@
 package com.bkuc.businessledger.repo
 
 
-import com.bkuc.businessledger.data.SupabaseProvider
-import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 
-class AuthRepository {
-
-    private val auth get() = SupabaseProvider.client.auth
+class AuthRepository(private val auth: Auth) {
 
     suspend fun isLoggedIn(): Boolean {
         auth.awaitInitialization()

@@ -14,6 +14,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
+import com.bkuc.businessledger.di.appContainer
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.databinding.DialogNewSaleBinding
@@ -31,7 +32,7 @@ class NewSaleDialogFragment : DialogFragment() {
 
     private var _binding: DialogNewSaleBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: NewSaleViewModel by viewModels()
+    private val viewModel: NewSaleViewModel by viewModels { appContainer.viewModelFactory }
 
     private var dateMillis = MaterialDatePicker.todayInUtcMilliseconds()
 
