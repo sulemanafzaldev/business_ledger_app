@@ -1,26 +1,7 @@
-import java.io.StringReader
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
-    id("org.jetbrains.kotlin.plugin.serialization")
+    alias(libs.plugins.ksp)
 }
-
-val localProperties = Properties().apply {
-    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
-        .asText.orNull?.let { load(StringReader(it)) }
-}
-
-fun configuredValue(projectProperty: String, localProperty: String): String =
-    providers.gradleProperty(projectProperty).orNull
-        ?: providers.environmentVariable(projectProperty).orNull
-        ?: localProperties.getProperty(localProperty).orEmpty()
-
-fun asBuildConfigString(value: String): String =
-    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
-
-val supabaseUrl = configuredValue("SUPABASE_URL", "supabase.url")
-val supabasePublishableKey = configuredValue("SUPABASE_PUBLISHABLE_KEY", "supabase.publishableKey")
 
 android {
     namespace = "com.bkuc.businessledger"
@@ -35,13 +16,6 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "SUPABASE_URL", asBuildConfigString(supabaseUrl))
-        buildConfigField(
-            "String",
-            "SUPABASE_PUBLISHABLE_KEY",
-            asBuildConfigString(supabasePublishableKey)
-        )
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -55,7 +29,6 @@ android {
     }
     buildFeatures {
         viewBinding = true
-        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -87,12 +60,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
 
-    implementation(platform("io.github.jan-tennert.supabase:bom:3.0.3"))
-    implementation("io.github.jan-tennert.supabase:postgrest-kt")
-    implementation("io.ktor:ktor-client-android:3.0.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
-    //auth
-    implementation("io.github.jan-tennert.supabase:auth-kt")
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 }

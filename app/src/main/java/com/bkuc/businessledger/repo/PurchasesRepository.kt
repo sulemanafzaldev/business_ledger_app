@@ -1,20 +1,16 @@
 package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Purchase
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.postgrest.query.Columns
-import io.github.jan.supabase.postgrest.query.Order
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
+import com.bkuc.businessledger.data.local.PurchaseEntity
+import com.bkuc.businessledger.data.local.toDomain
+import androidx.room.withTransaction
+import java.util.UUID
 
-class PurchasesRepository(private val db: Postgrest) {
+class PurchasesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun getPurchases(): List<Purchase> =
-        db.from("purchases")
-            .select(Columns.raw("id, supplier, quantity, unit_cost, total, purchase_date, products(name, unit)")) {
-                order("purchase_date", Order.DESCENDING)
-            }
-            .decodeList<Purchase>()
+        database.purchaseDao().getAllWithProduct().map { it.toDomain() }
 
     suspend fun addPurchase(
         productId: String,
@@ -23,15 +19,30 @@ class PurchasesRepository(private val db: Postgrest) {
         date: String,
         supplier: String?
     ) {
-        db.rpc(
-            function = "add_purchase",
-            parameters = buildJsonObject {
-                put("p_product_id", productId)
-                put("p_quantity", quantity)
-                put("p_unit_cost", unitCost)
-                put("p_purchase_date", date)
-                put("p_supplier", supplier)
-            }
-        )
+        require(quantity > 0) { "Quantity must be greater than zero" }
+        require(unitCost.isFinite() && unitCost > 0.0) { "Unit cost must be greater than zero" }
+
+        database.withTransaction {
+            val productDao = database.productDao()
+            val product = productDao.getById(productId)
+                ?: throw IllegalArgumentException("Product no longer exists")
+            check(product.stock <= Int.MAX_VALUE - quantity) { "Stock quantity is too large" }
+            val total = quantity.toDouble() * unitCost
+            require(total.isFinite()) { "Purchase total is too large" }
+
+            database.purchaseDao().insert(
+                PurchaseEntity(
+                    id = UUID.randomUUID().toString(),
+                    productId = productId,
+                    supplier = supplier?.trim()?.ifEmpty { null },
+                    quantity = quantity,
+                    unitCost = unitCost,
+                    total = total,
+                    purchaseDate = date,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+            productDao.update(product.copy(stock = product.stock + quantity))
+        }
     }
 }

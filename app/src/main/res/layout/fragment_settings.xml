@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
             android:layout_marginTop="4dp"
-            android:text="Manage your business and account"
+            android:text="Manage your business and preferences"
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 
@@ -45,15 +45,6 @@
             android:text="Preferences" />
         <LinearLayout
             android:id="@+id/llPreferences"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <TextView
-            style="@style/SettingsSection"
-            android:text="Account" />
-        <LinearLayout
-            android:id="@+id/llAccount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />

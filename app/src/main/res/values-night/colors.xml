@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="dialog_bg">#010102</color>
-    <color name="divider">#334155</color>
+    <color name="divider">#070909</color>
     <color name="white">#050000</color>
     <color name="black">#FBF8F8</color>
     <color name="title_black">#FF000000</color>

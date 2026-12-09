@@ -2,26 +2,47 @@ package com.bkuc.businessledger.repo
 
 import com.bkuc.businessledger.data.Category
 import com.bkuc.businessledger.data.CategoryInput
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.postgrest.query.Order
+import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
+import com.bkuc.businessledger.data.local.toDomain
+import com.bkuc.businessledger.data.local.toEntity
+import androidx.room.withTransaction
+import java.util.UUID
 
-
-class CategoriesRepository(private val db: Postgrest) {
+class CategoriesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun list(): List<Category> =
-        db.from("categories")
-            .select { order("name", Order.ASCENDING) }
-            .decodeList<Category>()
+        database.categoryDao().getAll().map { it.toDomain() }
 
     suspend fun add(input: CategoryInput) {
-        db.from("categories").insert(input)
+        validate(input)
+        database.withTransaction {
+            val category = input.toEntity(UUID.randomUUID().toString())
+            require(!database.categoryDao().hasDuplicate(category.name, "")) {
+                "A category with this name already exists"
+            }
+            database.categoryDao().insert(category)
+        }
     }
 
     suspend fun update(id: String, input: CategoryInput) {
-        db.from("categories").update(input) { filter { eq("id", id) } }
+        validate(input)
+        database.withTransaction {
+            if (database.categoryDao().getById(id) == null) {
+                throw IllegalArgumentException("Category no longer exists")
+            }
+            val category = input.toEntity(id)
+            require(!database.categoryDao().hasDuplicate(category.name, id)) {
+                "A category with this name already exists"
+            }
+            database.categoryDao().update(category)
+        }
     }
 
     suspend fun delete(id: String) {
-        db.from("categories").delete { filter { eq("id", id) } }
+        database.categoryDao().deleteById(id)
+    }
+
+    private fun validate(input: CategoryInput) {
+        require(input.name.isNotBlank()) { "Category name cannot be empty" }
     }
 }

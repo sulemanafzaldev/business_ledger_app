@@ -1,20 +1,17 @@
 package com.bkuc.businessledger.data
 
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-@Serializable
 data class Sale(
     val id: String,
     val quantity: Int,
-    @SerialName("unit_price") val unitPrice: Double,
+    val unitPrice: Double,
     val total: Double,
     val profit: Double,
-    @SerialName("customer_name") val customerName: String? = null,
-    @SerialName("sale_date") val saleDate: String,
+    val customerName: String? = null,
+    val saleDate: String,
     val products: ProductRef? = null
 ) {
     val title: String

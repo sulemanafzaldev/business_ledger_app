@@ -10,14 +10,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivitySplashBinding
-import com.bkuc.businessledger.di.appContainer
-import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.utils.AppSettings
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.jvm.java
 
 class SplashActivity : AppCompatActivity() {
 
@@ -40,14 +35,10 @@ class SplashActivity : AppCompatActivity() {
         setupFeatures()
         playAnimations()
 
-        val loggedIn = lifecycleScope.async {
-            runCatching { application.appContainer.authRepository.isLoggedIn() }.getOrDefault(false)
-        }
-
-        binding.btnOpen.setOnClickListener { proceed(loggedIn) }
+        binding.btnOpen.setOnClickListener { proceed() }
         lifecycleScope.launch {
             delay(2200)
-            proceed(loggedIn)
+            proceed()
         }
     }
 
@@ -80,14 +71,11 @@ class SplashActivity : AppCompatActivity() {
         }
     }
 
-    private fun proceed(loggedIn: Deferred<Boolean>) {
+    private fun proceed() {
         if (opened) return
         opened = true
-        lifecycleScope.launch {
-            val target = if (loggedIn.await()) MainActivity::class.java else AuthActivity::class.java
-            startActivity(Intent(this@SplashActivity, target))
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-            finish()
-        }
+        startActivity(Intent(this, MainActivity::class.java))
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        finish()
     }
 }

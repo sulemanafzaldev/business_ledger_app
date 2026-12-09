@@ -6,7 +6,7 @@ import com.bkuc.businessledger.di.AppContainer
 import com.bkuc.businessledger.utils.AppSettings
 
 class BusinessLedgerApp : Application() {
-    val container by lazy(LazyThreadSafetyMode.NONE) { AppContainer() }
+    val container by lazy(LazyThreadSafetyMode.NONE) { AppContainer(this) }
 
     override fun onCreate() {
         super.onCreate()

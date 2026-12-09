@@ -1,6 +1,5 @@
 package com.bkuc.businessledger.ui.activity
 
-import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
@@ -19,24 +18,19 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
-import com.bkuc.businessledger.di.appContainer
-import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.utils.AppSettings
 import com.bkuc.businessledger.viewmodel.MainViewModel
-import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private val viewModel: MainViewModel by viewModels()
-    private val authRepository get() = application.appContainer.authRepository
 
     private val drawerRows = mutableMapOf<Int, ItemDrawerRowBinding>()
     private val bottomDestinations = setOf(
@@ -64,9 +58,6 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupDrawer()
         setupTopBar()
-        lifecycleScope.launch {
-            if (!authRepository.isLoggedIn()) goToAuth()
-        }
         observeViewModel()
     }
 
@@ -176,26 +167,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnTheme.setOnClickListener { toggleTheme() }
         binding.btnLanguage.setOnClickListener { showLanguageMenu(it) }
         binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
-        binding.btnFilter.setOnClickListener { view ->
-            val menu = PopupMenu(this, view)
-            menu.menu.add(authRepository.currentEmail() ?: "Account").isEnabled = false
-            menu.menu.add("Log out")
-            menu.setOnMenuItemClickListener { item ->
-                if (item.title == "Log out") {
-                    lifecycleScope.launch { authRepository.logout(); goToAuth() }
-                }
-                true
-            }
-            menu.show()
-        }
-    }
-
-    private fun goToAuth() {
-        startActivity(
-            Intent(this, AuthActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
-        finish()
     }
 
     private fun isDark() =

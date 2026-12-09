@@ -1,6 +1,5 @@
 package com.bkuc.businessledger.ui
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -14,23 +13,16 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
-import com.bkuc.businessledger.di.appContainer
-import androidx.lifecycle.lifecycleScope
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.FragmentSettingsBinding
 import com.bkuc.businessledger.databinding.ItemMoreRowBinding
 import com.bkuc.businessledger.databinding.ItemSettingSwitchBinding
-import com.bkuc.businessledger.ui.auth.AuthActivity
 import com.bkuc.businessledger.utils.AppSettings
-import com.bkuc.businessledger.viewmodel.SettingsViewModel
-import kotlinx.coroutines.launch
 
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: SettingsViewModel by viewModels { appContainer.viewModelFactory }
 
     private lateinit var nameRow: ItemMoreRowBinding
     private lateinit var languageRow: ItemMoreRowBinding
@@ -65,24 +57,8 @@ class SettingsFragment : Fragment() {
             binding.llPreferences, "Language", languageName(), R.drawable.ic_translate
         ) { showLanguageDialog() }
 
-        // Account
-        addRow(binding.llAccount, "Email", viewModel.email, R.drawable.ic_settings) {}
-        addRow(binding.llAccount, "Change password", "Update your login password", R.drawable.ic_settings) {
-            showPasswordDialog()
-        }
-        addRow(binding.llAccount, "Log out", "Sign out of this device", R.drawable.ic_logout) {
-            confirmLogout()
-        }
-
         // About
         addRow(binding.llAbout, "Business Ledger", "Version ${versionName()}", R.drawable.ic_logo) {}
-
-        viewModel.message.observe(viewLifecycleOwner) { msg ->
-            if (msg != null) {
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
-                viewModel.messageShown()
-            }
-        }
     }
 
     // ---------- Dialogs ----------
@@ -119,47 +95,6 @@ class SettingsFragment : Fragment() {
                 val tag = if (which == 1) "ur" else "en"
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                 dialog.dismiss()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun showPasswordDialog() {
-        val ctx = requireContext()
-        val type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        val p1 = EditText(ctx).apply { hint = "New password"; inputType = type }
-        val p2 = EditText(ctx).apply { hint = "Confirm new password"; inputType = type }
-        val box = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            val pad = dp(20)
-            setPadding(pad, dp(8), pad, 0)
-            addView(p1)
-            addView(p2)
-        }
-        AlertDialog.Builder(ctx)
-            .setTitle("Change password")
-            .setView(box)
-            .setPositiveButton("Update") { _, _ ->
-                if (p1.text.toString() != p2.text.toString()) toast("Passwords do not match")
-                else viewModel.changePassword(p1.text.toString())
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun confirmLogout() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Log out?")
-            .setMessage("You will need to log in again.")
-            .setPositiveButton("Log out") { _, _ ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    viewModel.logout()
-                    startActivity(
-                        Intent(requireContext(), AuthActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    )
-                    requireActivity().finish()
-                }
             }
             .setNegativeButton("Cancel", null)
             .show()

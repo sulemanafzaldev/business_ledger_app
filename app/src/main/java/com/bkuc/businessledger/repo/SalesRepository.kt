@@ -1,41 +1,21 @@
 package com.bkuc.businessledger.repo
 
-import com.bkuc.businessledger.data.CompleteSaleParams
 import com.bkuc.businessledger.data.Product
-import com.bkuc.businessledger.data.Sale
 import com.bkuc.businessledger.data.SaleItemParam
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.postgrest.query.Columns
-import io.github.jan.supabase.postgrest.query.Order
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import com.bkuc.businessledger.data.Sale
+import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
+import com.bkuc.businessledger.data.local.SaleEntity
+import com.bkuc.businessledger.data.local.toDomain
+import androidx.room.withTransaction
+import java.util.UUID
 
-class SalesRepository(private val db: Postgrest) {
+class SalesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun getProducts(): List<Product> =
-        db.from("products").select().decodeList<Product>()
+        database.productDao().getAll().map { it.toDomain() }
 
     suspend fun getSales(): List<Sale> =
-        db.from("sales")
-            .select(Columns.raw("id, quantity, unit_price, total, profit, customer_name, sale_date, products(name, unit)")) {
-                order("sale_date", Order.DESCENDING)
-                order("created_at", Order.DESCENDING)
-            }
-            .decodeList<Sale>()
-
-    suspend fun completeSale(params: CompleteSaleParams) {
-        db.rpc(
-            function = "complete_sale",
-            parameters = buildJsonObject {
-                put("p_product_id", params.productId)
-                put("p_quantity", params.quantity)
-                put("p_unit_price", params.unitPrice)
-                put("p_sale_date", params.saleDate)
-                put("p_customer", params.customer)
-            }
-        )
-    }
+        database.saleDao().getAllWithProduct().map { it.toDomain() }
 
     suspend fun completeSaleMulti(
         items: List<SaleItemParam>,
@@ -43,22 +23,54 @@ class SalesRepository(private val db: Postgrest) {
         customer: String?,
         note: String?
     ) {
-        db.rpc(
-            function = "complete_sale_multi",
-            parameters = buildJsonObject {
-                put("p_items", buildJsonArray {
-                    items.forEach {
-                        add(buildJsonObject {
-                            put("product_id", it.productId)
-                            put("quantity", it.quantity)
-                            put("unit_price", it.unitPrice)
-                        })
-                    }
-                })
-                put("p_sale_date", dateIso)
-                put("p_customer", customer)
-                put("p_note", note)
+        require(items.isNotEmpty()) { "Add at least one sale item" }
+        require(items.all { it.quantity > 0 && it.unitPrice.isFinite() && it.unitPrice > 0.0 }) {
+            "Sale items must have a valid quantity and price"
+        }
+
+        database.withTransaction {
+            val productDao = database.productDao()
+            val groupedItems = items.groupBy { it.productId }
+            val products = groupedItems.mapValues { (productId, _) ->
+                productDao.getById(productId)
+                    ?: throw IllegalArgumentException("A selected product no longer exists")
             }
-        )
+
+            groupedItems.forEach { (productId, productItems) ->
+                val product = products.getValue(productId)
+                val requested = productItems.sumOf { it.quantity.toLong() }
+                require(requested <= product.stock.toLong()) {
+                    "Only ${product.stock} units of ${product.name} are available"
+                }
+            }
+
+            val createdAt = System.currentTimeMillis()
+            database.saleDao().insertAll(items.map { item ->
+                val product = products.getValue(item.productId)
+                val total = item.quantity.toDouble() * item.unitPrice
+                require(total.isFinite()) { "Sale total is too large" }
+                val profit = total - item.quantity.toDouble() * product.purchasePrice
+                require(profit.isFinite()) { "Sale profit is too large" }
+                SaleEntity(
+                    id = UUID.randomUUID().toString(),
+                    productId = item.productId,
+                    quantity = item.quantity,
+                    unitPrice = item.unitPrice,
+                    unitCost = product.purchasePrice,
+                    total = total,
+                    profit = profit,
+                    customerName = customer?.trim()?.ifEmpty { null },
+                    note = note?.trim()?.ifEmpty { null },
+                    saleDate = dateIso,
+                    createdAt = createdAt
+                )
+            })
+
+            groupedItems.forEach { (productId, productItems) ->
+                val product = products.getValue(productId)
+                val sold = productItems.sumOf { it.quantity.toLong() }.toInt()
+                productDao.update(product.copy(stock = product.stock - sold))
+            }
+        }
     }
 }
