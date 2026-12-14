@@ -4,8 +4,8 @@ package com.bkuc.businessledger.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.data.Category
 import com.bkuc.businessledger.databinding.ItemCategoryBinding
@@ -13,7 +13,7 @@ import com.bkuc.businessledger.databinding.ItemCategoryBinding
 class CategoryAdapter(
     private val onEdit: (Category) -> Unit,
     private val onDelete: (Category) -> Unit
-) : ListAdapter<Category, CategoryAdapter.VH>(Diff) {
+) : PagingDataAdapter<Category, CategoryAdapter.VH>(Diff) {
 
     inner class VH(val b: ItemCategoryBinding) : RecyclerView.ViewHolder(b.root)
 
@@ -21,7 +21,7 @@ class CategoryAdapter(
         VH(ItemCategoryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val c = getItem(position)
+        val c = getItem(position) ?: return
         holder.b.tvName.text = c.name
         holder.b.tvDesc.text = c.description
         holder.b.tvDesc.isVisible = !c.description.isNullOrBlank()

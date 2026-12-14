@@ -5,12 +5,22 @@ import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
 import com.bkuc.businessledger.data.local.PurchaseEntity
 import com.bkuc.businessledger.data.local.toDomain
 import androidx.room.withTransaction
+import androidx.paging.Pager
+import androidx.paging.map
+import com.bkuc.businessledger.data.local.LocalPaging
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 class PurchasesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun getPurchases(): List<Purchase> =
         database.purchaseDao().getAllWithProduct().map { it.toDomain() }
+
+    fun pagedPurchases(query: String) = Pager(LocalPaging.config) {
+        database.purchaseDao().page(query.trim())
+    }.flow.map { page -> page.map { it.toDomain() } }
+
+    suspend fun purchasesAggregate() = database.purchaseDao().getAggregate()
 
     suspend fun addPurchase(
         productId: String,

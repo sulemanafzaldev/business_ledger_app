@@ -1,23 +1,25 @@
 package com.bkuc.businessledger.viewmodel
 
-
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.bkuc.businessledger.data.Sale
 import com.bkuc.businessledger.repo.SalesRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 data class SalesSummary(val total: Double, val profit: Double, val units: Int)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SalesViewModel(private val repository: SalesRepository) : ViewModel() {
 
-    private var all = listOf<Sale>()
-    private var query = ""
-
-    private val _items = MutableLiveData<List<Sale>>(emptyList())
-    val items: LiveData<List<Sale>> = _items
+    private val query = MutableStateFlow("")
+    val items = query.flatMapLatest(repository::pagedSales).cachedIn(viewModelScope)
 
     private val _summary = MutableLiveData(SalesSummary(0.0, 0.0, 0))
     val summary: LiveData<SalesSummary> = _summary
@@ -30,29 +32,18 @@ class SalesViewModel(private val repository: SalesRepository) : ViewModel() {
     fun load() {
         viewModelScope.launch {
             try {
-                all = repository.getSales()
+                val aggregate = repository.salesAggregate()
                 _summary.value = SalesSummary(
-                    total = all.sumOf { it.total },
-                    profit = all.sumOf { it.profit },
-                    units = all.sumOf { it.quantity }
+                    total = aggregate.total,
+                    profit = aggregate.profit,
+                    units = aggregate.units.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 )
-                applyFilter()
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load sales"
             }
         }
     }
 
-    fun onSearch(text: String) {
-        query = text.trim()
-        applyFilter()
-    }
-
-    private fun applyFilter() {
-        _items.value = if (query.isEmpty()) all else all.filter {
-            it.title.contains(query, true) || it.customerName.orEmpty().contains(query, true)
-        }
-    }
-
+    fun onSearch(text: String) { query.value = text.trim() }
     fun messageShown() { _message.value = null }
 }

@@ -4,8 +4,8 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.Product
@@ -18,7 +18,7 @@ class ProductAdapter(
     private val onView: (Product) -> Unit,
     private val onEdit: (Product) -> Unit,
     private val onDelete: (Product) -> Unit
-) : ListAdapter<Product, ProductAdapter.VH>(Diff) {
+) : PagingDataAdapter<Product, ProductAdapter.VH>(Diff) {
 
     inner class VH(val b: ItemProductBinding) : RecyclerView.ViewHolder(b.root)
 
@@ -26,7 +26,7 @@ class ProductAdapter(
         VH(ItemProductBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val p = getItem(position)
+        val p = getItem(position) ?: return
         val b = holder.b
         val ctx = b.root.context
 

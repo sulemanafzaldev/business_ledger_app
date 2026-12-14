@@ -77,44 +77,64 @@ fun LineChart.render(points: List<ChartPoint>) {
     invalidate()
 }
 
-// render() ke BAHAR, alag function
-fun BarChart.renderDaily(values: List<Float>) {
-    val set = BarDataSet(
-        values.mapIndexed { i, v -> BarEntry(i.toFloat(), v) }, "Sales"
+fun BarChart.renderMonthly(months: List<String>, sales: List<Float>, profits: List<Float>) {
+    val blue = 0xFF3B82F6.toInt()
+    val green = 0xFF16A34A.toInt()
+    val gray = 0xFF6B7280.toInt()
+    val grid = 0xFFE5E7EB.toInt()
+
+    val salesSet = BarDataSet(
+        sales.mapIndexed { index, value -> BarEntry(index.toFloat(), value) }, "Sales"
     ).apply {
-        color = 0xFF3B82F6.toInt()
+        color = blue
         setDrawValues(false)
     }
-    data = BarData(set).apply { barWidth = 0.6f }
+    val profitSet = BarDataSet(
+        profits.mapIndexed { index, value -> BarEntry(index.toFloat(), value) }, "Profit"
+    ).apply {
+        color = green
+        setDrawValues(false)
+    }
 
+    data = BarData(salesSet, profitSet).apply { barWidth = 0.32f }
+    data.groupBars(0f, 0.28f, 0.04f)
     description.isEnabled = false
     legend.isEnabled = false
     axisRight.isEnabled = false
     setTouchEnabled(false)
+    setDrawGridBackground(false)
+    setDrawBorders(false)
 
+    val positiveMaximum = (sales + profits).maxOrNull()?.coerceAtLeast(0f) ?: 0f
+    val negativeMinimum = profits.minOrNull()?.coerceAtMost(0f) ?: 0f
     axisLeft.apply {
-        axisMinimum = 0f
+        axisMinimum = if (negativeMinimum < 0f) negativeMinimum * 1.15f else 0f
+        axisMaximum = if (positiveMaximum > 0f) positiveMaximum * 1.12f else 1f
         setDrawAxisLine(false)
-        gridColor = 0xFFE5E7EB.toInt()
-        textColor = 0xFF6B7280.toInt()
-        enableGridDashedLine(10f, 10f, 0f)
+        gridColor = grid
+        textColor = gray
+        textSize = 10f
+        enableGridDashedLine(8f, 8f, 0f)
         valueFormatter = object : ValueFormatter() {
-            override fun getFormattedValue(value: Float) =
-                if (value >= 1000) "${(value / 1000).toInt()}K" else value.toInt().toString()
+            override fun getFormattedValue(value: Float): String = when {
+                kotlin.math.abs(value) >= 1000f -> "${(value / 1000f).toInt()}K"
+                else -> value.toInt().toString()
+            }
         }
     }
-
     xAxis.apply {
         position = XAxis.XAxisPosition.BOTTOM
         setDrawGridLines(false)
         setDrawAxisLine(false)
+        setCenterAxisLabels(true)
         granularity = 1f
-        labelCount = 6
-        textColor = 0xFF6B7280.toInt()
-        valueFormatter = object : ValueFormatter() {
-            override fun getFormattedValue(value: Float) = (value.toInt() + 1).toString()
-        }
+        labelCount = months.size.coerceAtLeast(1)
+        axisMinimum = 0f
+        axisMaximum = months.size.toFloat().coerceAtLeast(1f)
+        textColor = gray
+        textSize = 10f
+        valueFormatter = IndexAxisValueFormatter(months)
     }
-
+    setExtraBottomOffset(4f)
     invalidate()
 }

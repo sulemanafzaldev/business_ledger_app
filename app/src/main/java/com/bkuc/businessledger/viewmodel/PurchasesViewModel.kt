@@ -4,19 +4,21 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.cachedIn
 import com.bkuc.businessledger.data.Purchase
 import com.bkuc.businessledger.repo.PurchasesRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 data class PurchaseSummary(val total: Double, val count: Int, val units: Int)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PurchasesViewModel(private val repository: PurchasesRepository) : ViewModel() {
 
-    private var all = listOf<Purchase>()
-    private var query = ""
-
-    private val _items = MutableLiveData<List<Purchase>>(emptyList())
-    val items: LiveData<List<Purchase>> = _items
+    private val query = MutableStateFlow("")
+    val items = query.flatMapLatest(repository::pagedPurchases).cachedIn(viewModelScope)
 
     private val _summary = MutableLiveData(PurchaseSummary(0.0, 0, 0))
     val summary: LiveData<PurchaseSummary> = _summary
@@ -32,29 +34,19 @@ class PurchasesViewModel(private val repository: PurchasesRepository) : ViewMode
     fun load() {
         viewModelScope.launch {
             try {
-                all = repository.getPurchases()
+                val aggregate = repository.purchasesAggregate()
                 _summary.value = PurchaseSummary(
-                    total = all.sumOf { it.total },
-                    count = all.size,
-                    units = all.sumOf { it.quantity }
+                    total = aggregate.total,
+                    count = aggregate.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    units = aggregate.units.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 )
-                applyFilter()
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load purchases"
             }
         }
     }
 
-    fun onSearch(text: String) {
-        query = text.trim()
-        applyFilter()
-    }
-
-    private fun applyFilter() {
-        _items.value = if (query.isEmpty()) all else all.filter {
-            it.title.contains(query, true) || it.supplier.orEmpty().contains(query, true)
-        }
-    }
+    fun onSearch(text: String) { query.value = text.trim() }
 
     fun onPurchaseSaved() {
         _banner.value = "Purchase saved and stock updated."

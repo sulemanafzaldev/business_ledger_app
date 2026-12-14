@@ -46,7 +46,6 @@
           android:layout_marginStart="@dimen/_6sdp"
           app:cardBackgroundColor="@color/brand_blue"
           app:cardCornerRadius="12dp"
-          android:visibility="gone"
           app:cardElevation="0dp">
 
         <ImageView
@@ -72,13 +71,13 @@
           android:textStyle="bold" />
 
       <ImageButton
-          android:id="@+id/btnLanguage"
+          android:id="@+id/btnSettings"
           android:layout_width="@dimen/_28sdp"
           android:layout_height="@dimen/_28sdp"
           android:background="?attr/selectableItemBackgroundBorderless"
-          android:contentDescription="Language"
+          android:contentDescription="Settings"
           android:padding="@dimen/_3sdp"
-          android:src="@drawable/ic_translate"
+          android:src="@drawable/ic_settings"
           app:tint="@color/black" />
 
       <ImageButton
@@ -91,31 +90,6 @@
           app:tint="@color/black"
           android:src="@drawable/ic_moon"
           android:visibility="visible" />
-
-      <FrameLayout
-          android:layout_width="@dimen/_34sdp"
-          android:layout_height="@dimen/_34sdp"
-          android:layout_marginEnd="@dimen/_6sdp">
-
-        <ImageButton
-            android:id="@+id/btnNotification"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Notifications"
-            android:src="@drawable/ic_notification"
-            app:tint="@color/black" />
-
-        <View
-            android:id="@+id/notificationBadge"
-            android:layout_width="9dp"
-            android:layout_height="9dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="11dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/bg_badge_dot"
-            android:visibility="gone" />
-      </FrameLayout>
 
       <androidx.appcompat.widget.AppCompatImageView
           android:id="@+id/btnFilter"

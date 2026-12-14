@@ -6,12 +6,20 @@ import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
 import com.bkuc.businessledger.data.local.toDomain
 import com.bkuc.businessledger.data.local.toEntity
 import androidx.room.withTransaction
+import androidx.paging.Pager
+import com.bkuc.businessledger.data.local.LocalPaging
+import kotlinx.coroutines.flow.map
+import androidx.paging.map
 import java.util.UUID
 
 class CategoriesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun list(): List<Category> =
         database.categoryDao().getAll().map { it.toDomain() }
+
+    fun pagedCategories(query: String) = Pager(LocalPaging.config) {
+        database.categoryDao().page(query.trim())
+    }.flow.map { page -> page.map { it.toDomain() } }
 
     suspend fun add(input: CategoryInput) {
         validate(input)

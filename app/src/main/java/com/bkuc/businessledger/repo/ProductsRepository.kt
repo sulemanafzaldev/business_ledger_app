@@ -7,11 +7,26 @@ import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
 import com.bkuc.businessledger.data.local.toDomain
 import com.bkuc.businessledger.data.local.toEntity
 import androidx.room.withTransaction
+import androidx.paging.Pager
+import androidx.paging.PagingData
+import androidx.paging.map
+import com.bkuc.businessledger.data.local.LocalPaging
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 class ProductsRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun getProducts(): List<Product> = database.productDao().getAll().map { it.toDomain() }
+
+    fun pagedProducts(query: String, status: com.bkuc.businessledger.data.StockStatus, category: String?) =
+        Pager(LocalPaging.config) {
+            database.productDao().page(query.trim(), status.ordinal, category)
+        }.flow.map { page -> page.map { it.toDomain() } }
+
+    suspend fun countProducts(): Int = database.productDao().countAll()
+
+    suspend fun categoryOptions(): List<String> = database.productDao().getCategoryOptions()
 
     suspend fun add(input: ProductInput) {
         validate(input)

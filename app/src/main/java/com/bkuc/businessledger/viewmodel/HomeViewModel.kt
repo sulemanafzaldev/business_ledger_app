@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.ExpenseInput
+import com.bkuc.businessledger.data.Product
+import com.bkuc.businessledger.data.Sale
+import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.repo.CategoriesRepository
 import com.bkuc.businessledger.repo.DashboardRepository
 import com.bkuc.businessledger.repo.ExpensesRepository
@@ -24,17 +27,22 @@ data class HomeUiState(
     val grossProfit: String,
     val netProfit: String,
     val todaySales: String,
+    val expensesThisMonth: String,
     val products: String,
     val categories: String,
     val unitsInStock: String,
-    val stockValue: String
+    val stockValue: String,
+    val recentSales: List<Sale>,
+    val lowStockProducts: List<Product>
 )
 
 data class HomeChart(
     val title: String,
     val total: String,
     val profit: String,
-    val daily: List<Float>
+    val months: List<String>,
+    val sales: List<Float>,
+    val profits: List<Float>
 )
 
 class HomeViewModel(
@@ -47,7 +55,9 @@ class HomeViewModel(
     private val _uiState = MutableLiveData(emptyState())
     val uiState: LiveData<HomeUiState> = _uiState
 
-    private val _chart = MutableLiveData(HomeChart("", rs(0.0), rs(0.0), emptyList()))
+    private val _chart = MutableLiveData(
+        HomeChart("", rs(0.0), rs(0.0), emptyList(), emptyList(), emptyList())
+    )
     val chart: LiveData<HomeChart> = _chart
 
     private val _message = MutableLiveData<String?>()
@@ -61,14 +71,21 @@ class HomeViewModel(
                 val now = Date()
                 val monthStart = SimpleDateFormat("yyyy-MM-01", Locale.US).format(now)
                 val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)
+                val sixMonthsAgo = Calendar.getInstance().apply {
+                    set(Calendar.DAY_OF_MONTH, 1)
+                    add(Calendar.MONTH, -5)
+                }
+                val chartStart = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(sixMonthsAgo.time)
 
                 val products = repository.products()
                 val sales = repository.salesSince(monthStart)
-                val expenses = runCatching { repository.expensesSince(monthStart) }
-                    .getOrDefault(emptyList())
-                val categoryCount = runCatching { categoriesRepo.list().size }.getOrNull()
-                    ?: products.mapNotNull { it.category?.trim()?.lowercase() }
-                        .filter { it.isNotEmpty() }.distinct().size
+                val expenses = repository.expensesSince(monthStart)
+                val categoryCount = (
+                    categoriesRepo.list().map { it.name } + products.mapNotNull { it.category }
+                ).map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase(Locale.ROOT) }
+                    .size
 
                 val salesMonth = sales.sumOf { it.total }
                 val gross = sales.sumOf { it.profit }
@@ -82,24 +99,41 @@ class HomeViewModel(
                     grossProfit = rs(gross),
                     netProfit = rs(gross - expenseTotal),
                     todaySales = rs(todaySales),
+                    expensesThisMonth = rs(expenseTotal),
                     products = products.size.toString(),
                     categories = categoryCount.toString(),
-                    unitsInStock = products.sumOf { it.stock }.toString(),
-                    stockValue = rs(products.sumOf { it.stock * it.purchasePrice })
+                    unitsInStock = products.sumOf { it.stock.toLong() }.toString(),
+                    stockValue = rs(products.sumOf { it.stock * it.purchasePrice }),
+                    recentSales = repository.recentSales(),
+                    lowStockProducts = products
+                        .filter { it.status == StockStatus.LOW || it.status == StockStatus.OUT }
+                        .take(5)
                 )
 
-                // Is mahine ke har din ki sales
-                val days = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH)
-                val daily = FloatArray(days)
-                sales.forEach {
-                    val d = it.saleDate.substring(8, 10).toInt() - 1
-                    if (d in 0 until days) daily[d] += it.total.toFloat()
+                val chartSales = repository.salesSince(chartStart)
+                val months = (5 downTo 0).map { offset ->
+                    Calendar.getInstance().apply {
+                        set(Calendar.DAY_OF_MONTH, 1)
+                        add(Calendar.MONTH, -offset)
+                    }.time
+                }
+                val monthKeys = months.map {
+                    SimpleDateFormat("yyyy-MM", Locale.US).format(it)
+                }
+                val groupedByMonth = chartSales.groupBy { it.saleDate.take(7) }
+                val salesByMonth = monthKeys.map { key ->
+                    groupedByMonth[key].orEmpty().sumOf { it.total }.toFloat()
+                }
+                val profitByMonth = monthKeys.map { key ->
+                    groupedByMonth[key].orEmpty().sumOf { it.profit }.toFloat()
                 }
                 _chart.value = HomeChart(
                     title = SimpleDateFormat("MMMM yyyy", Locale.ENGLISH).format(now),
                     total = rs(salesMonth),
                     profit = rs(gross) + " profit",
-                    daily = daily.toList()
+                    months = months.map { SimpleDateFormat("MMM", Locale.ENGLISH).format(it) },
+                    sales = salesByMonth,
+                    profits = profitByMonth
                 )
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load dashboard"
@@ -143,7 +177,8 @@ class HomeViewModel(
         date = dateText(), greeting = greeting(),
         salesThisMonth = rs(0.0), grossProfit = rs(0.0), netProfit = rs(0.0),
         todaySales = rs(0.0), products = "0", categories = "0",
-        unitsInStock = "0", stockValue = rs(0.0)
+        expensesThisMonth = rs(0.0), unitsInStock = "0", stockValue = rs(0.0),
+        recentSales = emptyList(), lowStockProducts = emptyList()
     )
 
     private fun dateText() =

@@ -2,21 +2,16 @@ package com.bkuc.businessledger.ui.activity
 
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.bkuc.businessledger.databinding.ItemDrawerRowBinding
-import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -24,13 +19,11 @@ import androidx.navigation.ui.setupWithNavController
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.databinding.ActivityMainBinding
 import com.bkuc.businessledger.utils.AppSettings
-import com.bkuc.businessledger.viewmodel.MainViewModel
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
-    private val viewModel: MainViewModel by viewModels()
 
     private val drawerRows = mutableMapOf<Int, ItemDrawerRowBinding>()
     private val bottomDestinations = setOf(
@@ -58,7 +51,6 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupDrawer()
         setupTopBar()
-        observeViewModel()
     }
 
     private fun setupNavigation() {
@@ -165,8 +157,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupTopBar() {
         updateThemeIcon()
         binding.btnTheme.setOnClickListener { toggleTheme() }
-        binding.btnLanguage.setOnClickListener { showLanguageMenu(it) }
-        binding.btnNotification.setOnClickListener { viewModel.onNotificationsOpened() }
+        binding.btnSettings.setOnClickListener { goTo(R.id.settingsFragment) }
     }
 
     private fun isDark() =
@@ -185,21 +176,4 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun showLanguageMenu(anchor: View) {
-        val menu = PopupMenu(this, anchor)
-        menu.menu.add("English")
-        menu.menu.add("اردو")
-        menu.setOnMenuItemClickListener { item ->
-            val tag = if (item.title == "English") "en" else "ur"
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-            true
-        }
-        menu.show()
-    }
-
-    private fun observeViewModel() {
-        viewModel.hasUnreadNotifications.observe(this) { hasUnread ->
-            binding.notificationBadge.isVisible = hasUnread
-        }
-    }
 }

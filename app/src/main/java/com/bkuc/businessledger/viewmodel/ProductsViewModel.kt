@@ -4,25 +4,34 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.data.ProductInput
 import com.bkuc.businessledger.data.StockStatus
 import com.bkuc.businessledger.repo.CategoriesRepository
 import com.bkuc.businessledger.repo.ProductsRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProductsViewModel(
     private val repository: ProductsRepository,
     private val categoriesRepo: CategoriesRepository
 ) : ViewModel() {
 
-    private var all = listOf<Product>()
-    private var query = ""
-    private var status = StockStatus.ALL
-    private var category: String? = null
+    private val query = MutableStateFlow("")
+    private val status = MutableStateFlow(StockStatus.ALL)
+    private val category = MutableStateFlow<String?>(null)
 
-    private val _items = MutableLiveData<List<Product>>(emptyList())
-    val items: LiveData<List<Product>> = _items
+    val items = combine(query, status, category) { search, stockStatus, selectedCategory ->
+        Triple(search, stockStatus, selectedCategory)
+    }.flatMapLatest { (search, stockStatus, selectedCategory) ->
+        repository.pagedProducts(search, stockStatus, selectedCategory)
+    }.cachedIn(viewModelScope)
 
     private val _categories = MutableLiveData<List<String>>(emptyList())
     val categories: LiveData<List<String>> = _categories
@@ -38,36 +47,21 @@ class ProductsViewModel(
     fun load() {
         viewModelScope.launch {
             try {
-                all = repository.getProducts().sortedBy { it.name.lowercase() }
-                _count.value = "${all.size} products in your inventory"
-
-                val fromTable = runCatching { categoriesRepo.list().map { it.name } }
-                    .getOrDefault(emptyList())
-                val fromProducts = all.mapNotNull { it.category?.trim() }.filter { it.isNotEmpty() }
-                _categories.value = (fromTable + fromProducts)
+                _count.value = "${repository.countProducts()} products in your inventory"
+                _categories.value = repository.categoryOptions()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
                     .distinctBy { it.lowercase() }
                     .sortedBy { it.lowercase() }
-
-                applyFilter()
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load products"
             }
         }
     }
 
-    fun onSearch(text: String) { query = text.trim(); applyFilter() }
-    fun onStatusSelected(s: StockStatus) { status = s; applyFilter() }
-    fun onCategorySelected(name: String?) { category = name; applyFilter() }
-
-    private fun applyFilter() {
-        _items.value = all.filter {
-            (status == StockStatus.ALL || it.status == status) &&
-                    (category == null || it.category.orEmpty().trim().equals(category, true)) &&
-                    (query.isEmpty() ||
-                            it.name.contains(query, true) ||
-                            it.category.orEmpty().contains(query, true))
-        }
-    }
+    fun onSearch(text: String) { query.value = text.trim() }
+    fun onStatusSelected(selected: StockStatus) { status.value = selected }
+    fun onCategorySelected(name: String?) { category.value = name }
 
     fun save(id: String?, input: ProductInput) {
         viewModelScope.launch {

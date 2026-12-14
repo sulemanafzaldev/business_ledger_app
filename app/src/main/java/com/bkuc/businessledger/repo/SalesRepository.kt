@@ -7,6 +7,10 @@ import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
 import com.bkuc.businessledger.data.local.SaleEntity
 import com.bkuc.businessledger.data.local.toDomain
 import androidx.room.withTransaction
+import androidx.paging.Pager
+import com.bkuc.businessledger.data.local.LocalPaging
+import kotlinx.coroutines.flow.map
+import androidx.paging.map
 import java.util.UUID
 
 class SalesRepository(private val database: BusinessLedgerDatabase) {
@@ -16,6 +20,12 @@ class SalesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun getSales(): List<Sale> =
         database.saleDao().getAllWithProduct().map { it.toDomain() }
+
+    fun pagedSales(query: String) = Pager(LocalPaging.config) {
+        database.saleDao().page(query.trim())
+    }.flow.map { page -> page.map { it.toDomain() } }
+
+    suspend fun salesAggregate() = database.saleDao().getAggregate()
 
     suspend fun completeSaleMulti(
         items: List<SaleItemParam>,

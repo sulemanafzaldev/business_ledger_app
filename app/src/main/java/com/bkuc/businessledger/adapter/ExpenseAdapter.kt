@@ -3,7 +3,7 @@ package com.bkuc.businessledger.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.data.ExpenseRow
 import com.bkuc.businessledger.databinding.ItemExpenseBinding
@@ -11,14 +11,14 @@ import com.bkuc.businessledger.utils.formatRs
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class ExpenseAdapter : ListAdapter<ExpenseRow, ExpenseAdapter.ViewHolder>(Diff) {
+class ExpenseAdapter : PagingDataAdapter<ExpenseRow, ExpenseAdapter.ViewHolder>(Diff) {
     inner class ViewHolder(val binding: ItemExpenseBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         ViewHolder(ItemExpenseBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val expense = getItem(position)
+        val expense = getItem(position) ?: return
         holder.binding.tvTitle.text = expense.title?.takeIf { it.isNotBlank() } ?: "Expense"
         holder.binding.tvDate.text = displayDate(expense.expenseDate)
         holder.binding.tvAmount.text = formatRs(expense.amount)

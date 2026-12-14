@@ -4,16 +4,20 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.cachedIn
 import com.bkuc.businessledger.data.ExpenseInput
-import com.bkuc.businessledger.data.ExpenseRow
 import com.bkuc.businessledger.repo.ExpensesRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 data class ExpensesSummary(val total: Double = 0.0, val count: Int = 0)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ExpensesViewModel(private val repository: ExpensesRepository) : ViewModel() {
-    private val _items = MutableLiveData<List<ExpenseRow>>(emptyList())
-    val items: LiveData<List<ExpenseRow>> = _items
+    private val query = MutableStateFlow("")
+    val items = query.flatMapLatest(repository::pagedExpenses).cachedIn(viewModelScope)
 
     private val _summary = MutableLiveData(ExpensesSummary())
     val summary: LiveData<ExpensesSummary> = _summary
@@ -26,17 +30,18 @@ class ExpensesViewModel(private val repository: ExpensesRepository) : ViewModel(
     fun load() {
         viewModelScope.launch {
             try {
-                val expenses = repository.list()
-                _items.value = expenses
+                val aggregate = repository.expensesAggregate()
                 _summary.value = ExpensesSummary(
-                    total = expenses.sumOf { it.amount },
-                    count = expenses.size
+                    total = aggregate.total,
+                    count = aggregate.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
                 )
             } catch (e: Exception) {
                 _message.value = e.message ?: "Could not load expenses"
             }
         }
     }
+
+    fun onSearch(text: String) { query.value = text.trim() }
 
     fun add(title: String, amount: Double, expenseDate: String) {
         if (!amount.isFinite() || amount <= 0.0) {

@@ -5,6 +5,10 @@ import com.bkuc.businessledger.data.ExpenseRow
 import com.bkuc.businessledger.data.local.BusinessLedgerDatabase
 import com.bkuc.businessledger.data.local.toDomain
 import com.bkuc.businessledger.data.local.toEntity
+import androidx.paging.Pager
+import androidx.paging.map
+import com.bkuc.businessledger.data.local.LocalPaging
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 class ExpensesRepository(private val database: BusinessLedgerDatabase) {
@@ -18,4 +22,10 @@ class ExpensesRepository(private val database: BusinessLedgerDatabase) {
 
     suspend fun list(): List<ExpenseRow> =
         database.expenseDao().getAll().map { it.toDomain() }
+
+    fun pagedExpenses(query: String) = Pager(LocalPaging.config) {
+        database.expenseDao().page(query.trim())
+    }.flow.map { page -> page.map { it.toDomain() } }
+
+    suspend fun expensesAggregate() = database.expenseDao().getAggregate()
 }

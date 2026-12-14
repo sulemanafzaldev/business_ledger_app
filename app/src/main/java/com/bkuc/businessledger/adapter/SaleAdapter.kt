@@ -4,8 +4,8 @@ package com.bkuc.businessledger.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.data.Sale
@@ -13,7 +13,7 @@ import com.bkuc.businessledger.databinding.ItemSaleBinding
 import com.bkuc.businessledger.utils.formatRs
 import kotlin.math.abs
 
-class SaleAdapter : ListAdapter<Sale, SaleAdapter.VH>(Diff) {
+class SaleAdapter : PagingDataAdapter<Sale, SaleAdapter.VH>(Diff) {
 
     inner class VH(val b: ItemSaleBinding) : RecyclerView.ViewHolder(b.root)
 
@@ -21,7 +21,7 @@ class SaleAdapter : ListAdapter<Sale, SaleAdapter.VH>(Diff) {
         VH(ItemSaleBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val s = getItem(position)
+        val s = getItem(position) ?: return
         val b = holder.b
         val ctx = b.root.context
 

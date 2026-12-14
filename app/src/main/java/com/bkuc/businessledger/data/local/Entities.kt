@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.bkuc.businessledger.data.CategoryInput
 import com.bkuc.businessledger.data.ExpenseInput
@@ -33,6 +34,7 @@ data class CategoryEntity(
 
 @Entity(
     tableName = "sales",
+    indices = [Index(value = ["product_id"], name = "index_sales_product_id")],
     foreignKeys = [
         ForeignKey(
             entity = ProductEntity::class,
@@ -58,6 +60,7 @@ data class SaleEntity(
 
 @Entity(
     tableName = "purchases",
+    indices = [Index(value = ["product_id"], name = "index_purchases_product_id")],
     foreignKeys = [
         ForeignKey(
             entity = ProductEntity::class,
