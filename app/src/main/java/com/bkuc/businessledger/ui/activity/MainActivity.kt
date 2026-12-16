@@ -169,7 +169,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleTheme() {
-        val dark = !isDark()
+        val dark = !AppSettings.isDark(this)
         AppSettings.setDark(this, dark)
         AppCompatDelegate.setDefaultNightMode(
             if (dark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO

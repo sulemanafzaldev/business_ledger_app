@@ -24,7 +24,6 @@ class SettingsFragment : Fragment() {
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var nameRow: ItemMoreRowBinding
     private lateinit var languageRow: ItemMoreRowBinding
 
     override fun onCreateView(
@@ -37,74 +36,121 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ctx = requireContext()
 
-        // Business
-        nameRow = addRow(
-            binding.llBusiness, "Business name",
-            AppSettings.businessName(ctx), R.drawable.ic_logo
-        ) { showNameDialog() }
+        binding.tvBusinessNameHero.text = AppSettings.businessName(ctx)
+        binding.btnEditBusinessName.setOnClickListener { showNameDialog() }
 
-        // Preferences
+        addRow(
+            binding.llBusiness,
+            "Local storage",
+            "Your records stay on this device",
+            R.drawable.ic_shield_check
+        ) { showStorageDialog() }
+
         addSwitch(
-            binding.llPreferences, "Dark mode", "Use a dark theme",
-            R.drawable.ic_moon, AppSettings.isDark(ctx)
-        ) { checked ->
-            AppSettings.setDark(ctx, checked)
+            binding.llPreferences,
+            "Dark mode",
+            "Use a darker, low-glare theme",
+            R.drawable.ic_moon,
+            AppSettings.isDark(ctx)
+        ) { enabled ->
+            AppSettings.setDark(ctx, enabled)
             AppCompatDelegate.setDefaultNightMode(
-                if (checked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+                if (enabled) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
             )
         }
+
         languageRow = addRow(
-            binding.llPreferences, "Language", languageName(), R.drawable.ic_translate
+            binding.llPreferences,
+            "App language",
+            "English",
+            R.drawable.ic_translate
         ) { showLanguageDialog() }
 
-        // About
-        addRow(binding.llAbout, "Business Ledger", "Version ${versionName()}", R.drawable.ic_logo) {}
+        addRow(
+            binding.llAbout,
+            "Business Ledger",
+            "Version ${versionName()} - About this app",
+            R.drawable.ic_logo
+        ) { showAboutDialog() }
     }
 
-    // ---------- Dialogs ----------
-
     private fun showNameDialog() {
-        val input = EditText(requireContext()).apply {
-            setText(AppSettings.businessName(requireContext()))
+        val context = requireContext()
+        val input = EditText(context).apply {
+            setText(AppSettings.businessName(context))
             setSelection(text.length)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            hint = "For example, City Mart"
         }
-        AlertDialog.Builder(requireContext())
+
+        AlertDialog.Builder(context)
             .setTitle("Business name")
+            .setMessage("Choose the name shown for your workspace.")
             .setView(wrap(input))
-            .setPositiveButton("Save") { _, _ ->
-                val name = input.text.toString().trim()
-                if (name.isEmpty()) {
-                    toast("Name cannot be empty")
-                } else {
-                    AppSettings.setBusinessName(requireContext(), name)
-                    nameRow.tvSub.text = name
-                    toast("Saved")
-                }
-            }
+            .setPositiveButton("Save", null)
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+            .also { dialog ->
+                dialog.setOnShowListener {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val name = input.text.toString().trim()
+                        if (name.isEmpty()) {
+                            input.error = "Enter a business name"
+                            return@setOnClickListener
+                        }
+                        AppSettings.setBusinessName(context, name)
+                        binding.tvBusinessNameHero.text = name
+                        Toast.makeText(context, "Business name saved", Toast.LENGTH_SHORT).show()
+                        dialog.dismiss()
+                    }
+                }
+                dialog.show()
+            }
     }
 
     private fun showLanguageDialog() {
-        val options = arrayOf("English", "اردو")
-        val current = if (currentTag() == "ur") 1 else 0
+        val options = arrayOf("English")
         AlertDialog.Builder(requireContext())
-            .setTitle("Language")
-            .setSingleChoiceItems(options, current) { dialog, which ->
-                val tag = if (which == 1) "ur" else "en"
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            .setTitle("App language")
+            .setSingleChoiceItems(options, 0) { dialog, _ ->
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags("en")
+                )
+                languageRow.tvSub.text = "English"
                 dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("Close", null)
             .show()
     }
 
-    // ---------- Helpers ----------
+    private fun showStorageDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Local storage")
+            .setMessage(
+                "Your ledger records are saved in this app on this device and remain available offline."
+            )
+            .setPositiveButton("Got it", null)
+            .show()
+    }
+
+    private fun showAboutDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Business Ledger")
+            .setMessage(
+                "Version ${versionName()}\n\n" +
+                    "A simple way to manage products, purchases, sales, and expenses.\n\n" +
+                    "Your ledger is stored locally on this device."
+            )
+            .setPositiveButton("Done", null)
+            .show()
+    }
 
     private fun addRow(
-        parent: ViewGroup, title: String, sub: String,
-        @DrawableRes icon: Int, onClick: () -> Unit
+        parent: ViewGroup,
+        title: String,
+        sub: String,
+        @DrawableRes icon: Int,
+        onClick: () -> Unit
     ): ItemMoreRowBinding {
         val row = ItemMoreRowBinding.inflate(layoutInflater, parent, false)
         row.tvTitle.text = title
@@ -116,14 +162,18 @@ class SettingsFragment : Fragment() {
     }
 
     private fun addSwitch(
-        parent: ViewGroup, title: String, sub: String,
-        @DrawableRes icon: Int, checked: Boolean, onChange: (Boolean) -> Unit
+        parent: ViewGroup,
+        title: String,
+        sub: String,
+        @DrawableRes icon: Int,
+        checked: Boolean,
+        onChange: (Boolean) -> Unit
     ) {
         val row = ItemSettingSwitchBinding.inflate(layoutInflater, parent, false)
         row.tvTitle.text = title
         row.tvSub.text = sub
         row.ivIcon.setImageResource(icon)
-        row.sw.isChecked = checked          // listener se pehle set karein
+        row.sw.isChecked = checked
         row.sw.setOnCheckedChangeListener { _, isChecked -> onChange(isChecked) }
         row.root.setOnClickListener { row.sw.toggle() }
         parent.addView(row.root)
@@ -131,26 +181,23 @@ class SettingsFragment : Fragment() {
 
     private fun wrap(view: View) = LinearLayout(requireContext()).apply {
         setPadding(dp(20), dp(8), dp(20), 0)
-        addView(view, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        addView(
+            view,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
     }
-
-    private fun currentTag(): String {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        return if (locales.isEmpty) "en" else locales[0]?.language ?: "en"
-    }
-
-    private fun languageName() = if (currentTag() == "ur") "اردو" else "English"
 
     private fun versionName(): String = try {
         requireContext().packageManager
             .getPackageInfo(requireContext().packageName, 0).versionName ?: "1.0"
-    } catch (e: Exception) { "1.0" }
+    } catch (_: Exception) {
+        "1.0"
+    }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun toast(msg: String) =
-        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroyView() {
         super.onDestroyView()

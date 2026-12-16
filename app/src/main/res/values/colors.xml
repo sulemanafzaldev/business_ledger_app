@@ -43,5 +43,6 @@
 
 
     <color name="surface">#FFFFFF</color>
+    <color name="settings_card_stroke">#E2E8F0</color>
 
 </resources>
