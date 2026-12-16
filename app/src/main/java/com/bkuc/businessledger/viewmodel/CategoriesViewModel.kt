@@ -11,13 +11,14 @@ import com.bkuc.businessledger.data.CategoryInput
 import com.bkuc.businessledger.repo.CategoriesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CategoriesViewModel(private val repo: CategoriesRepository) : ViewModel() {
     private val query = MutableStateFlow("")
-    val items = query.flatMapLatest(repo::pagedCategories).cachedIn(viewModelScope)
+    val items = query.debounce(250).flatMapLatest(repo::pagedCategories).cachedIn(viewModelScope)
 
     private val _message = MutableLiveData<String?>()
     val message: LiveData<String?> = _message

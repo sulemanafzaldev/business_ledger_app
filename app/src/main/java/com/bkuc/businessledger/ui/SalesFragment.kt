@@ -38,7 +38,7 @@ class SalesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvSales.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvSales.adapter = adapter
+        setupPagedList(binding.rvSales, adapter, viewModel.items, binding.tvEmpty)
 
         setupCards()
 
@@ -50,8 +50,6 @@ class SalesFragment : Fragment() {
         parentFragmentManager.setFragmentResultListener(
             NewSaleDialogFragment.RESULT_KEY, viewLifecycleOwner
         ) { _, _ -> viewModel.load() }
-
-        viewModel.items.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
         viewModel.summary.observe(viewLifecycleOwner) { s ->
             binding.cardTotal.tvValue.text = formatRs(s.total)

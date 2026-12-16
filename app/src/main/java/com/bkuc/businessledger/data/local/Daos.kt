@@ -3,9 +3,9 @@ package com.bkuc.businessledger.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
-import androidx.room.PagingSource
 import androidx.room.Query
 import androidx.room.Update
+import androidx.paging.PagingSource
 
 data class SalesAggregate(val total: Double, val profit: Double, val units: Long)
 data class PurchasesAggregate(val total: Double, val count: Long, val units: Long)

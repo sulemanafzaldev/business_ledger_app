@@ -9,6 +9,7 @@ import com.bkuc.businessledger.data.Purchase
 import com.bkuc.businessledger.repo.PurchasesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
@@ -18,7 +19,7 @@ data class PurchaseSummary(val total: Double, val count: Int, val units: Int)
 class PurchasesViewModel(private val repository: PurchasesRepository) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    val items = query.flatMapLatest(repository::pagedPurchases).cachedIn(viewModelScope)
+    val items = query.debounce(250).flatMapLatest(repository::pagedPurchases).cachedIn(viewModelScope)
 
     private val _summary = MutableLiveData(PurchaseSummary(0.0, 0, 0))
     val summary: LiveData<PurchaseSummary> = _summary

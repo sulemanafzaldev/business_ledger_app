@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -35,7 +34,7 @@ class ExpensesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvExpenses.adapter = adapter
+        setupPagedList(binding.rvExpenses, adapter, viewModel.items, binding.tvEmpty)
         setupCards()
 
         binding.btnAddExpense.setOnClickListener {
@@ -52,10 +51,6 @@ class ExpensesFragment : Fragment() {
             )
         }
 
-        viewModel.items.observe(viewLifecycleOwner) { items ->
-            adapter.submitList(items)
-            binding.tvEmpty.isVisible = items.isEmpty()
-        }
         viewModel.summary.observe(viewLifecycleOwner) { summary ->
             binding.cardTotal.tvValue.text = formatRs(summary.total)
             binding.cardCount.tvValue.text = summary.count.toString()

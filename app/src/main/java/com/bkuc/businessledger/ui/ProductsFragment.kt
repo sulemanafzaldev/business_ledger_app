@@ -60,7 +60,7 @@ class ProductsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvProducts.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvProducts.adapter = adapter
+        setupPagedList(binding.rvProducts, adapter, viewModel.items, binding.tvEmpty)
 
         setupCategoryFilter()
         setupStatusFilter()
@@ -87,7 +87,6 @@ class ProductsFragment : Fragment() {
             viewModel.save(b.getString(AddProductDialogFragment.ARG_ID), input)
         }
 
-        viewModel.items.observe(viewLifecycleOwner) { adapter.submitList(it) }
         viewModel.count.observe(viewLifecycleOwner) { binding.tvCount.text = it }
         viewModel.message.observe(viewLifecycleOwner) { msg ->
             if (msg != null) {

@@ -47,7 +47,7 @@ class CategoriesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvCategories.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvCategories.adapter = adapter
+        setupPagedList(binding.rvCategories, adapter, viewModel.items, binding.tvEmpty)
 
         binding.btnAdd.setOnClickListener {
             AddCategoryDialogFragment.newInstance()
@@ -67,18 +67,12 @@ class CategoriesFragment : Fragment() {
             )
         }
 
-        viewModel.items.observe(viewLifecycleOwner) { adapter.submitList(it) }
         viewModel.message.observe(viewLifecycleOwner) { msg ->
             if (msg != null) {
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                 viewModel.messageShown()
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.load()
     }
 
     override fun onDestroyView() {

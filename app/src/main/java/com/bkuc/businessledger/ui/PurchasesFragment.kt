@@ -39,7 +39,7 @@ class PurchasesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvPurchases.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvPurchases.adapter = adapter
+        setupPagedList(binding.rvPurchases, adapter, viewModel.items, binding.tvEmpty)
 
         setupCards()
 
@@ -52,8 +52,6 @@ class PurchasesFragment : Fragment() {
         parentFragmentManager.setFragmentResultListener(
             AddPurchaseDialogFragment.RESULT_KEY, viewLifecycleOwner
         ) { _, _ -> viewModel.onPurchaseSaved() }
-
-        viewModel.items.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
         viewModel.summary.observe(viewLifecycleOwner) { s ->
             binding.cardTotal.tvValue.text = formatRs(s.total)

@@ -14,6 +14,7 @@ import com.bkuc.businessledger.repo.ProductsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
@@ -29,7 +30,7 @@ class ProductsViewModel(
 
     val items = combine(query, status, category) { search, stockStatus, selectedCategory ->
         Triple(search, stockStatus, selectedCategory)
-    }.flatMapLatest { (search, stockStatus, selectedCategory) ->
+    }.debounce(250).flatMapLatest { (search, stockStatus, selectedCategory) ->
         repository.pagedProducts(search, stockStatus, selectedCategory)
     }.cachedIn(viewModelScope)
 

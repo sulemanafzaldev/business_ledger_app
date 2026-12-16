@@ -9,6 +9,7 @@ import com.bkuc.businessledger.data.ExpenseInput
 import com.bkuc.businessledger.repo.ExpensesRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
@@ -17,7 +18,7 @@ data class ExpensesSummary(val total: Double = 0.0, val count: Int = 0)
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExpensesViewModel(private val repository: ExpensesRepository) : ViewModel() {
     private val query = MutableStateFlow("")
-    val items = query.flatMapLatest(repository::pagedExpenses).cachedIn(viewModelScope)
+    val items = query.debounce(250).flatMapLatest(repository::pagedExpenses).cachedIn(viewModelScope)
 
     private val _summary = MutableLiveData(ExpensesSummary())
     val summary: LiveData<ExpensesSummary> = _summary
