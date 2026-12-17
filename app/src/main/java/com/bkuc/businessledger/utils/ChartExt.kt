@@ -1,5 +1,7 @@
 package com.bkuc.businessledger.utils
 
+import androidx.core.content.ContextCompat
+import com.bkuc.businessledger.R
 import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.Legend
@@ -78,10 +80,10 @@ fun LineChart.render(points: List<ChartPoint>) {
 }
 
 fun BarChart.renderMonthly(months: List<String>, sales: List<Float>, profits: List<Float>) {
-    val blue = 0xFF3B82F6.toInt()
-    val green = 0xFF16A34A.toInt()
-    val gray = 0xFF6B7280.toInt()
-    val grid = 0xFFE5E7EB.toInt()
+    val blue = ContextCompat.getColor(context, R.color.brand_blue)
+    val green = ContextCompat.getColor(context, R.color.profit_green)
+    val gray = ContextCompat.getColor(context, R.color.text_secondary)
+    val grid = ContextCompat.getColor(context, R.color.dialog_outline)
 
     val salesSet = BarDataSet(
         sales.mapIndexed { index, value -> BarEntry(index.toFloat(), value) }, "Sales"

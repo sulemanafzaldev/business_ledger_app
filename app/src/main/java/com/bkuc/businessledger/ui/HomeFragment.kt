@@ -1,10 +1,13 @@
 package com.bkuc.businessledger.ui
 
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
@@ -19,7 +22,7 @@ import com.bkuc.businessledger.databinding.FragmentHomeBinding
 import com.bkuc.businessledger.databinding.ItemHomeLowStockBinding
 import com.bkuc.businessledger.databinding.ItemHomeTransactionBinding
 import com.bkuc.businessledger.databinding.ItemQuickActionBinding
-import com.bkuc.businessledger.databinding.ItemStatCardBinding
+import com.bkuc.businessledger.databinding.ItemDashboardMetricBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
 import com.bkuc.businessledger.ui.dialog.AddPurchaseDialogFragment
 import com.bkuc.businessledger.ui.dialog.AddExpenseDialogFragment
@@ -34,6 +37,7 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val viewModel: HomeViewModel by viewModels { appContainer.viewModelFactory }
+    private var chartAnimated = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -45,6 +49,11 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setupCards()
         setupQuickActions()
+        if (savedInstanceState == null && animationsEnabled()) {
+            animateSection(binding.dashboardHero, 0L)
+            animateSection(binding.dashboardActions, 70L)
+            animateSection(binding.dashboardSnapshot, 140L)
+        }
 
         binding.btnNewSale.setOnClickListener {
             NewSaleDialogFragment().show(parentFragmentManager, NewSaleDialogFragment.TAG)
@@ -53,7 +62,7 @@ class HomeFragment : Fragment() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
             binding.tvDate.text = state.date
             binding.tvGreeting.text = state.greeting
-            binding.cardSalesMonth.tvValue.text = state.salesThisMonth
+            binding.tvHeroSales.text = state.salesThisMonth
             binding.cardGrossProfit.tvValue.text = state.grossProfit
             binding.cardNetProfit.tvValue.text = state.netProfit
             binding.cardTodaySales.tvValue.text = state.todaySales
@@ -71,6 +80,10 @@ class HomeFragment : Fragment() {
             binding.tvChartValue.text = c.total
             binding.tvChartProfit.text = c.profit
             binding.homeChart.renderMonthly(c.months, c.sales, c.profits)
+            if (!chartAnimated && c.months.isNotEmpty()) {
+                chartAnimated = true
+                if (animationsEnabled()) binding.homeChart.animateY(480)
+            }
         }
 
         viewModel.message.observe(viewLifecycleOwner) { msg ->
@@ -82,10 +95,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupQuickActions() {
-        binding.qaProduct.setup("Add product", R.drawable.ic_products)
-        binding.qaPurchase.setup("Add purchase", R.drawable.ic_purchases)
-        binding.qaSale.setup("New sale", R.drawable.ic_sales)
-        binding.qaExpense.setup("Add expense", R.drawable.ic_wallet)
+        binding.qaProduct.setup("Add product", "Inventory", R.drawable.ic_products,
+            R.color.icon_blue, R.color.icon_blue_bg)
+        binding.qaPurchase.setup("Add purchase", "Stock in", R.drawable.ic_purchases,
+            R.color.icon_slate, R.color.icon_slate_bg)
+        binding.qaSale.setup("New sale", "Revenue", R.drawable.ic_sales,
+            R.color.icon_green, R.color.icon_green_bg)
+        binding.qaExpense.setup("Add expense", "Costs", R.drawable.ic_wallet,
+            R.color.icon_orange, R.color.icon_orange_bg)
 
         val fm = parentFragmentManager
 
@@ -140,15 +157,19 @@ class HomeFragment : Fragment() {
     private fun openExpenses() =
         findNavController().navigate(R.id.expensesFragment)
 
-    private fun ItemQuickActionBinding.setup(label: String, @DrawableRes icon: Int) {
+    private fun ItemQuickActionBinding.setup(
+        label: String, hint: String, @DrawableRes icon: Int,
+        @ColorRes iconColor: Int, @ColorRes bgColor: Int
+    ) {
         tvLabel.text = label
+        tvHint.text = hint
         ivIcon.setImageResource(icon)
+        ivIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), iconColor))
+        iconBg.setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColor))
     }
 
     private fun setupCards() {
         with(binding) {
-            cardSalesMonth.setup("Sales this month", "Recorded sales",
-                R.drawable.ic_dollar, R.color.icon_blue, R.color.icon_blue_bg)
             cardGrossProfit.setup("Gross profit", "Before expenses",
                 R.drawable.ic_arrow_up_right, R.color.icon_green, R.color.icon_green_bg)
             cardNetProfit.setup("Net profit", "After expenses",
@@ -244,7 +265,7 @@ class HomeFragment : Fragment() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private fun ItemStatCardBinding.setup(
+    private fun ItemDashboardMetricBinding.setup(
         title: String, subtitle: String,
         @DrawableRes icon: Int, @ColorRes iconColor: Int, @ColorRes bgColor: Int
     ) {
@@ -256,6 +277,21 @@ class HomeFragment : Fragment() {
         iconBg.setCardBackgroundColor(ContextCompat.getColor(ctx, bgColor))
     }
 
+    private fun animationsEnabled(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
+
+    private fun animateSection(section: View, delay: Long) {
+        section.alpha = 0f
+        section.translationY = dp(10).toFloat()
+        section.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(delay)
+            .setDuration(260L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.refresh()
@@ -263,6 +299,7 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        chartAnimated = false
         _binding = null
     }
 }
