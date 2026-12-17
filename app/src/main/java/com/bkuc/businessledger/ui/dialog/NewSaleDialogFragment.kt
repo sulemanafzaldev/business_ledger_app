@@ -28,7 +28,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-class NewSaleDialogFragment : DialogFragment() {
+class NewSaleDialogFragment : LedgerDialogFragment() {
 
     private var _binding: DialogNewSaleBinding? = null
     private val binding get() = _binding!!
@@ -48,18 +48,15 @@ class NewSaleDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels * 0.92).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        configureHeader(
+            binding.dialogHeader,
+            "Create a sale",
+            "Add items and review the total before saving",
+            R.drawable.ic_sales,
+            R.color.icon_green,
+            R.color.icon_green_bg
+        )
         binding.etDate.setText(displayFormat.format(dateMillis))
         setupDatePicker()
 
@@ -111,7 +108,7 @@ class NewSaleDialogFragment : DialogFragment() {
             when (state) {
                 SaveState.Loading -> {
                     binding.btnComplete.isEnabled = false
-                    binding.btnComplete.text = "Saving…"
+                    binding.btnComplete.text = "Saving..."
                 }
                 SaveState.Idle -> {
                     binding.btnComplete.isEnabled = true
@@ -137,7 +134,16 @@ class NewSaleDialogFragment : DialogFragment() {
         binding.llItems.removeAllViews()
         val products = viewModel.products.value.orEmpty()
         lines.forEachIndexed { index, line ->
-            binding.llItems.addView(buildLineView(index, lines.size, line, products))
+            val item = buildLineView(index, lines.size, line, products)
+            item.alpha = 0f
+            item.translationY = 8 * resources.displayMetrics.density
+            binding.llItems.addView(item)
+            item.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(180)
+                .setStartDelay(index * 30L)
+                .start()
         }
     }
 

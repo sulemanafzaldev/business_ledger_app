@@ -3,9 +3,25 @@
     <style name="Base.Theme.BusinessLedger" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="android:windowAnimationStyle">@style/DialogWindowAnimation</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.BusinessLedger.AlertDialog</item>
     </style>
 
     <style name="Theme.BusinessLedger" parent="Base.Theme.BusinessLedger" />
+
+    <style name="ThemeOverlay.BusinessLedger.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceMediumComponent">@style/BusinessLedgerDialogShape</item>
+    </style>
+
+    <style name="BusinessLedgerDialogShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="DialogWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
 
     <style name="BottomNavNoIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@android:color/transparent</item>

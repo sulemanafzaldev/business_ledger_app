@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment
 import com.bkuc.businessledger.data.Product
 import com.bkuc.businessledger.databinding.DialogAddProductBinding
 
-class AddProductDialogFragment : DialogFragment() {
+class AddProductDialogFragment : LedgerDialogFragment() {
 
     private var _binding: DialogAddProductBinding? = null
     private val binding get() = _binding!!
@@ -22,23 +22,17 @@ class AddProductDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels * 0.92).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val args = requireArguments()
         val id = args.getString(ARG_ID)
+        configureHeader(
+            binding.dialogHeader,
+            if (id == null) "Add product" else "Edit product",
+            if (id == null) "Set pricing and stock details" else "Update this item in your inventory",
+            com.bkuc.businessledger.R.drawable.ic_products
+        )
 
         if (id != null) {
-            binding.tvDialogTitle.text = "Edit product"
             binding.etName.setText(args.getString(ARG_NAME))
             binding.etUnit.setText(args.getString(ARG_UNIT))
             binding.etCategory.setText(args.getString(ARG_CATEGORY))

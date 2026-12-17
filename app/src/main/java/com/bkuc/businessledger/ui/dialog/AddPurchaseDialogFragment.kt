@@ -22,7 +22,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-class AddPurchaseDialogFragment : DialogFragment() {
+class AddPurchaseDialogFragment : LedgerDialogFragment() {
 
     private var _binding: DialogAddPurchaseBinding? = null
     private val binding get() = _binding!!
@@ -46,18 +46,15 @@ class AddPurchaseDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels * 0.92).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        configureHeader(
+            binding.dialogHeader,
+            "Add purchase",
+            "Record incoming stock and its cost",
+            com.bkuc.businessledger.R.drawable.ic_purchases,
+            com.bkuc.businessledger.R.color.icon_slate,
+            com.bkuc.businessledger.R.color.icon_slate_bg
+        )
         binding.etDate.setText(displayFormat.format(dateMillis))
         binding.etDate.setOnClickListener {
             val picker = MaterialDatePicker.Builder.datePicker().setSelection(dateMillis).build()
@@ -119,7 +116,7 @@ class AddPurchaseDialogFragment : DialogFragment() {
         }
 
         binding.btnSave.isEnabled = false
-        binding.btnSave.text = "Saving…"
+        binding.btnSave.text = "Saving..."
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {

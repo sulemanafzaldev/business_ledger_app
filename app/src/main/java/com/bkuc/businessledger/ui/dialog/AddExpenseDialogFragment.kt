@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-class AddExpenseDialogFragment : DialogFragment() {
+class AddExpenseDialogFragment : LedgerDialogFragment() {
     private var _binding: DialogAddExpenseBinding? = null
     private val binding get() = _binding!!
     private var dateMillis = MaterialDatePicker.todayInUtcMilliseconds()
@@ -35,6 +35,14 @@ class AddExpenseDialogFragment : DialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        configureHeader(
+            binding.dialogHeader,
+            "Add expense",
+            "Record an outgoing business cost",
+            com.bkuc.businessledger.R.drawable.ic_wallet,
+            com.bkuc.businessledger.R.color.icon_orange,
+            com.bkuc.businessledger.R.color.icon_orange_bg
+        )
         binding.etDate.setText(displayFormat.format(dateMillis))
         binding.etDate.setOnClickListener {
             MaterialDatePicker.Builder.datePicker()
@@ -50,17 +58,6 @@ class AddExpenseDialogFragment : DialogFragment() {
         }
         binding.btnCancel.setOnClickListener { dismiss() }
         binding.btnSave.setOnClickListener { submit() }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels * 0.92).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
     }
 
     private fun submit() {

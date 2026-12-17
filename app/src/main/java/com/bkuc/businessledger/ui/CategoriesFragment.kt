@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,6 +15,7 @@ import com.bkuc.businessledger.data.CategoryInput
 import com.bkuc.businessledger.databinding.FragmentCategoriesBinding
 import com.bkuc.businessledger.ui.dialog.AddCategoryDialogFragment
 import com.bkuc.businessledger.viewmodel.CategoriesViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class CategoriesFragment : Fragment() {
 
@@ -29,7 +29,7 @@ class CategoriesFragment : Fragment() {
                 .show(parentFragmentManager, AddCategoryDialogFragment.TAG)
         },
         onDelete = { category ->
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Delete category?")
                 .setMessage("\"${category.name}\" will be removed.")
                 .setPositiveButton("Delete") { _, _ -> viewModel.delete(category) }

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -20,6 +19,7 @@ import com.bkuc.businessledger.databinding.FragmentProductsBinding
 import com.bkuc.businessledger.ui.dialog.AddProductDialogFragment
 import com.bkuc.businessledger.ui.dialog.ProductDetailDialogFragment
 import com.bkuc.businessledger.viewmodel.ProductsViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -42,7 +42,7 @@ class ProductsFragment : Fragment() {
                 .show(parentFragmentManager, AddProductDialogFragment.TAG)
         },
         onDelete = { product ->
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Delete product?")
                 .setMessage("${product.title} will be removed.")
                 .setPositiveButton("Delete") { _, _ -> viewModel.delete(product) }
@@ -137,7 +137,7 @@ class ProductsFragment : Fragment() {
             Stock value: ${rs(p.stock * p.purchasePrice)}
         """.trimIndent()
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(p.title)
             .setMessage(message)
             .setPositiveButton("Close", null)

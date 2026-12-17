@@ -12,21 +12,9 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="New sale"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Add one or more products to this sale."
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+        <include
+            android:id="@+id/dialogHeader"
+            layout="@layout/view_dialog_header" />
 
         <TextView
             style="@style/SaleLabel"
@@ -38,7 +26,6 @@
             style="@style/SaleInput"
             android:drawableEnd="@drawable/ic_calendar"
             android:focusable="false"
-            android:background="@color/divider"
             android:importantForAutofill="no"
             android:inputType="none" />
 
@@ -67,14 +54,12 @@
         <TextView
             style="@style/SaleLabel"
             android:layout_marginTop="18dp"
-            android:background="@color/divider"
             android:text="Customer (optional)" />
 
         <EditText
             android:id="@+id/etCustomer"
             style="@style/SaleInput"
             android:hint="Customer name"
-            android:background="@color/divider"
             android:importantForAutofill="no"
             android:inputType="textPersonName|textCapWords" />
 
@@ -87,8 +72,6 @@
             android:id="@+id/etNote"
             style="@style/SaleInput"
             android:hint="Add a note"
-            android:background="@color/divider"
-
             android:importantForAutofill="no"
             android:inputType="textCapSentences" />
 
@@ -162,25 +145,34 @@
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnComplete"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Complete sale"
-            android:textStyle="bold"
-            app:backgroundTint="@color/brand_blue"
-            app:cornerRadius="8dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCancel"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="Cancel"
-            android:textColor="@color/text_primary"
-            app:cornerRadius="8dp"
-            app:strokeColor="@color/divider" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="0.8"
+                android:text="Cancel"
+                android:textColor="@color/text_primary"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/dialog_outline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnComplete"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1.2"
+                android:text="Complete sale"
+                android:textStyle="bold"
+                app:backgroundTint="@color/brand_blue"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

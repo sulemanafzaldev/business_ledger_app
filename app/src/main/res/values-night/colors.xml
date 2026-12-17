@@ -32,6 +32,8 @@
 
     <color name="surface">#1E293B</color>
     <color name="settings_card_stroke">#334155</color>
+    <color name="dialog_outline">#334155</color>
+    <color name="dialog_input_bg">#111827</color>
 
     <color name="drawer_bg">#020617</color>
     <color name="drawer_title">#FFFFFF</color>

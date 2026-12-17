@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -24,11 +23,12 @@ import com.bkuc.businessledger.databinding.ItemHistoryRowBinding
 import com.bkuc.businessledger.databinding.ItemInfoCardBinding
 import com.bkuc.businessledger.viewmodel.ProductDetailUi
 import com.bkuc.businessledger.viewmodel.ProductDetailViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
 
-class ProductDetailDialogFragment : DialogFragment() {
+class ProductDetailDialogFragment : LedgerDialogFragment() {
 
     private var _binding: DialogProductDetailBinding? = null
     private val binding get() = _binding!!
@@ -41,17 +41,6 @@ class ProductDetailDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout(
-                (resources.displayMetrics.widthPixels * 0.92).toInt(),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val args = requireArguments()
         val stock = args.getInt(ARG_STOCK)
@@ -60,9 +49,12 @@ class ProductDetailDialogFragment : DialogFragment() {
         val category = args.getString(ARG_CATEGORY)
         val description = args.getString(ARG_DESC)
 
-        binding.tvTitle.text = args.getString(ARG_TITLE)
-        binding.tvCategory.text = category?.takeIf { it.isNotBlank() } ?: "No category"
-        binding.tvCategory.isVisible = true
+        configureHeader(
+            binding.dialogHeader,
+            args.getString(ARG_TITLE).orEmpty(),
+            category?.takeIf { it.isNotBlank() } ?: "No category",
+            R.drawable.ic_products
+        )
         binding.tvDescription.isVisible = !description.isNullOrBlank()
         binding.tvDescription.text = description
         binding.btnClose.setOnClickListener { dismiss() }
@@ -159,7 +151,7 @@ class ProductDetailDialogFragment : DialogFragment() {
     }
 
     private fun showInfo(title: String, message: String) {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton("Close", null)

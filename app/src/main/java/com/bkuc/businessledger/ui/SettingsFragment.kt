@@ -18,6 +18,7 @@ import com.bkuc.businessledger.databinding.FragmentSettingsBinding
 import com.bkuc.businessledger.databinding.ItemMoreRowBinding
 import com.bkuc.businessledger.databinding.ItemSettingSwitchBinding
 import com.bkuc.businessledger.utils.AppSettings
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class SettingsFragment : Fragment() {
 
@@ -83,7 +84,7 @@ class SettingsFragment : Fragment() {
             hint = "For example, City Mart"
         }
 
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle("Business name")
             .setMessage("Choose the name shown for your workspace.")
             .setView(wrap(input))
@@ -110,7 +111,7 @@ class SettingsFragment : Fragment() {
 
     private fun showLanguageDialog() {
         val options = arrayOf("English")
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("App language")
             .setSingleChoiceItems(options, 0) { dialog, _ ->
                 AppCompatDelegate.setApplicationLocales(
@@ -124,7 +125,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showStorageDialog() {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Local storage")
             .setMessage(
                 "Your ledger records are saved in this app on this device and remain available offline."
@@ -134,7 +135,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showAboutDialog() {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Business Ledger")
             .setMessage(
                 "Version ${versionName()}\n\n" +

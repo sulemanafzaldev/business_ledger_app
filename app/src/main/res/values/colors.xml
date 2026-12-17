@@ -44,5 +44,7 @@
 
     <color name="surface">#FFFFFF</color>
     <color name="settings_card_stroke">#E2E8F0</color>
+    <color name="dialog_outline">#E2E8F0</color>
+    <color name="dialog_input_bg">#F8FAFC</color>
 
 </resources>

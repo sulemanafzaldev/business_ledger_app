@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment
 import com.bkuc.businessledger.data.Category
 import com.bkuc.businessledger.databinding.DialogAddCategoryBinding
 
-class AddCategoryDialogFragment : DialogFragment() {
+class AddCategoryDialogFragment : LedgerDialogFragment() {
 
     private var _binding: DialogAddCategoryBinding? = null
     private val binding get() = _binding!!
@@ -22,18 +22,17 @@ class AddCategoryDialogFragment : DialogFragment() {
         return binding.root
     }
 
-    override fun onStart() {
-        super.onStart()
-        dialog?.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout((resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val id = requireArguments().getString(ARG_ID)
+        configureHeader(
+            binding.dialogHeader,
+            if (id == null) "New category" else "Edit category",
+            "Keep your inventory organized",
+            com.bkuc.businessledger.R.drawable.ic_tag,
+            com.bkuc.businessledger.R.color.icon_green,
+            com.bkuc.businessledger.R.color.icon_green_bg
+        )
         if (id != null) {
-            binding.tvDialogTitle.text = "Edit category"
             binding.etName.setText(requireArguments().getString(ARG_NAME))
             binding.etDesc.setText(requireArguments().getString(ARG_DESC))
         }
