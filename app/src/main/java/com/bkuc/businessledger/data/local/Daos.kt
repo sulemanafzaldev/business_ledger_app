@@ -51,6 +51,18 @@ interface ProductDao {
     suspend fun getById(id: String): ProductEntity?
 
     @Query("""
+        UPDATE products SET category = :newName
+        WHERE LOWER(TRIM(COALESCE(category, ''))) = LOWER(TRIM(:oldName))
+    """)
+    suspend fun renameCategoryReferences(oldName: String, newName: String)
+
+    @Query("""
+        UPDATE products SET category = NULL
+        WHERE LOWER(TRIM(COALESCE(category, ''))) = LOWER(TRIM(:categoryName))
+    """)
+    suspend fun clearCategoryReferences(categoryName: String)
+
+    @Query("""
         SELECT EXISTS(
             SELECT 1 FROM products
             WHERE LOWER(TRIM(name)) = LOWER(TRIM(:name))

@@ -48,13 +48,18 @@ class AddProductDialogFragment : LedgerDialogFragment() {
             val buy = binding.etBuy.text.toString().toDoubleOrNull()
             val sell = binding.etSell.text.toString().toDoubleOrNull()
             val stock = binding.etStock.text.toString().toIntOrNull()
-            val low = binding.etLow.text.toString().toIntOrNull() ?: 5
+            val low = binding.etLow.text.toString().toIntOrNull()
 
             when {
                 name.isEmpty() -> binding.etName.error = "Enter product name"
-                buy == null -> binding.etBuy.error = "Enter purchase price"
-                sell == null -> binding.etSell.error = "Enter sale price"
-                stock == null -> binding.etStock.error = "Enter stock"
+                buy == null || !buy.isFinite() || buy < 0.0 ->
+                    binding.etBuy.error = "Enter a valid non-negative purchase price"
+                sell == null || !sell.isFinite() || sell < 0.0 ->
+                    binding.etSell.error = "Enter a valid non-negative sale price"
+                stock == null || stock < 0 ->
+                    binding.etStock.error = "Enter a valid non-negative stock quantity"
+                low == null || low < 0 ->
+                    binding.etLow.error = "Enter a valid non-negative alert quantity"
                 else -> {
                     parentFragmentManager.setFragmentResult(
                         RESULT_KEY,

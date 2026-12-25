@@ -29,6 +29,7 @@ class SaleAdapter : PagingDataAdapter<Sale, SaleAdapter.VH>(Diff) {
         b.tvSub.text = buildString {
             append("${s.dateText} · ${s.quantity} sold")
             if (!s.customerName.isNullOrBlank()) append(" · ${s.customerName}")
+            if (!s.note.isNullOrBlank()) append("\n${s.note}")
         }
         b.tvTotal.text = formatRs(s.total)
 

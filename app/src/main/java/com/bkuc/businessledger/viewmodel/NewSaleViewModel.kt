@@ -123,7 +123,8 @@ class NewSaleViewModel(private val repository: SalesRepository) : ViewModel() {
             when {
                 p == null -> return showMessage("Item $n: select a product")
                 line.quantity <= 0 -> return showMessage("Item $n: enter a valid quantity")
-                line.price <= 0 -> return showMessage("Item $n: enter a valid sale price")
+                !line.price.isFinite() || line.price <= 0 ->
+                    return showMessage("Item $n: enter a valid sale price")
             }
         }
 

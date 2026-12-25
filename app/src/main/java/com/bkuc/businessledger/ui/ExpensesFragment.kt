@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -36,6 +37,7 @@ class ExpensesFragment : Fragment() {
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
         setupPagedList(binding.rvExpenses, adapter, viewModel.items, binding.tvEmpty)
         setupCards()
+        binding.etSearch.doAfterTextChanged { viewModel.onSearch(it.toString()) }
 
         binding.btnAddExpense.setOnClickListener {
             AddExpenseDialogFragment().show(parentFragmentManager, AddExpenseDialogFragment.TAG)

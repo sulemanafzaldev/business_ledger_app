@@ -35,18 +35,20 @@ class CategoriesRepository(private val database: BusinessLedgerDatabase) {
     suspend fun update(id: String, input: CategoryInput) {
         validate(input)
         database.withTransaction {
-            if (database.categoryDao().getById(id) == null) {
-                throw IllegalArgumentException("Category no longer exists")
-            }
+            val current = database.categoryDao().getById(id)
+                ?: throw IllegalArgumentException("Category no longer exists")
             val category = input.toEntity(id)
             require(!database.categoryDao().hasDuplicate(category.name, id)) {
                 "A category with this name already exists"
             }
+            database.productDao().renameCategoryReferences(current.name, category.name)
             database.categoryDao().update(category)
         }
     }
 
-    suspend fun delete(id: String) {
+    suspend fun delete(id: String) = database.withTransaction {
+        val category = database.categoryDao().getById(id) ?: return@withTransaction
+        database.productDao().clearCategoryReferences(category.name)
         database.categoryDao().deleteById(id)
     }
 

@@ -133,7 +133,8 @@ class ProductDetailDialogFragment : LedgerDialogFragment() {
                         "Quantity: ${s.quantity} sold\n" +
                         "Price per unit: ${pkr(s.unitPrice)}\n" +
                         "Total: ${pkr(s.total)}\n" +
-                        "Profit: ${(if (positive) "+" else "-")}${pkr(abs(s.profit))}"
+                        "Profit: ${(if (positive) "+" else "-")}${pkr(abs(s.profit))}" +
+                        s.note?.takeIf { it.isNotBlank() }?.let { "\nNote: $it" }.orEmpty()
             )
         }
         binding.llSales.addView(row.root)

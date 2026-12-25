@@ -59,8 +59,7 @@ class ReportsViewModel(
         viewModelScope.launch {
             try {
                 sales = salesRepo.getSales()
-                expenses = runCatching { dashRepo.expensesSince("2000-01-01") }
-                    .getOrDefault(emptyList())
+                expenses = dashRepo.expensesSince("2000-01-01")
                 products = productsRepo.getProducts().sortedBy { it.name.lowercase() }
                 compute()
             } catch (e: Exception) {

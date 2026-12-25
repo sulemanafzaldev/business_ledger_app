@@ -12,7 +12,8 @@ data class Sale(
     val profit: Double,
     val customerName: String? = null,
     val saleDate: String,
-    val products: ProductRef? = null
+    val products: ProductRef? = null,
+    val note: String? = null
 ) {
     val title: String
         get() {

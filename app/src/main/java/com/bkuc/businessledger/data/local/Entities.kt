@@ -158,7 +158,8 @@ fun SaleWithProduct.toDomain() = com.bkuc.businessledger.data.Sale(
     profit = sale.profit,
     customerName = sale.customerName,
     saleDate = sale.saleDate,
-    products = com.bkuc.businessledger.data.ProductRef(productName, productUnit)
+    products = com.bkuc.businessledger.data.ProductRef(productName, productUnit),
+    note = sale.note
 )
 
 fun PurchaseWithProduct.toDomain() = com.bkuc.businessledger.data.Purchase(
