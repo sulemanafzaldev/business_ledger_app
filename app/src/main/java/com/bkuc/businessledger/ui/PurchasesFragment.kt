@@ -17,8 +17,10 @@ import com.bkuc.businessledger.di.appContainer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bkuc.businessledger.R
 import com.bkuc.businessledger.adapter.PurchaseAdapter
+import com.bkuc.businessledger.adapter.SingleViewHeaderAdapter
 import com.bkuc.businessledger.databinding.FragmentPurchasesBinding
 import com.bkuc.businessledger.databinding.ItemStatCardBinding
+import com.bkuc.businessledger.databinding.ViewPurchasesHeaderBinding
 import com.bkuc.businessledger.utils.formatRs
 import com.bkuc.businessledger.ui.dialog.AddPurchaseDialogFragment
 import com.bkuc.businessledger.viewmodel.PurchasesViewModel
@@ -27,6 +29,8 @@ class PurchasesFragment : Fragment() {
 
     private var _binding: FragmentPurchasesBinding? = null
     private val binding get() = _binding!!
+    private var _headerBinding: ViewPurchasesHeaderBinding? = null
+    private val headerBinding get() = _headerBinding!!
     private val viewModel: PurchasesViewModel by viewModels { appContainer.viewModelFactory }
     private val adapter = PurchaseAdapter()
 
@@ -34,34 +38,41 @@ class PurchasesFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentPurchasesBinding.inflate(inflater, container, false)
+        binding.rvPurchases.layoutManager = LinearLayoutManager(requireContext())
+        _headerBinding = ViewPurchasesHeaderBinding.inflate(inflater, binding.rvPurchases, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.rvPurchases.layoutManager = LinearLayoutManager(requireContext())
-        setupPagedList(binding.rvPurchases, adapter, viewModel.items, binding.tvEmpty)
+        setupPagedList(
+            binding.rvPurchases,
+            adapter,
+            viewModel.items,
+            headerBinding.tvEmpty,
+            SingleViewHeaderAdapter(headerBinding.root)
+        )
 
         setupCards()
 
-        binding.btnAddPurchase.setOnClickListener {
+        headerBinding.btnAddPurchase.setOnClickListener {
             AddPurchaseDialogFragment().show(parentFragmentManager, AddPurchaseDialogFragment.TAG)
         }
-        binding.tvDismiss.setOnClickListener { viewModel.dismissBanner() }
-        binding.etSearch.doAfterTextChanged { viewModel.onSearch(it.toString()) }
+        headerBinding.tvDismiss.setOnClickListener { viewModel.dismissBanner() }
+        headerBinding.etSearch.doAfterTextChanged { viewModel.onSearch(it.toString()) }
 
         parentFragmentManager.setFragmentResultListener(
             AddPurchaseDialogFragment.RESULT_KEY, viewLifecycleOwner
         ) { _, _ -> viewModel.onPurchaseSaved() }
 
         viewModel.summary.observe(viewLifecycleOwner) { s ->
-            binding.cardTotal.tvValue.text = formatRs(s.total)
-            binding.cardCount.tvValue.text = s.count.toString()
-            binding.cardUnits.tvValue.text = s.units.toString()
+            headerBinding.cardTotal.tvValue.text = formatRs(s.total)
+            headerBinding.cardCount.tvValue.text = s.count.toString()
+            headerBinding.cardUnits.tvValue.text = s.units.toString()
         }
 
         viewModel.banner.observe(viewLifecycleOwner) { text ->
-            binding.bannerPurchase.isVisible = text != null
-            binding.tvBanner.text = text
+            headerBinding.bannerPurchase.isVisible = text != null
+            headerBinding.tvBanner.text = text
         }
 
         viewModel.message.observe(viewLifecycleOwner) { msg ->
@@ -73,7 +84,7 @@ class PurchasesFragment : Fragment() {
     }
 
     private fun setupCards() {
-        with(binding) {
+        with(headerBinding) {
             cardTotal.setup(
                 "Purchase total", "Recorded purchases",
                 R.drawable.ic_dollar, R.color.icon_blue, R.color.icon_blue_bg
@@ -108,6 +119,7 @@ class PurchasesFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        _headerBinding = null
         _binding = null
     }
 }

@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.paging.PagingData
 import androidx.paging.PagingDataAdapter
 import androidx.paging.LoadState
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.RecyclerView
 import android.widget.TextView
 import com.bkuc.businessledger.adapter.PagingLoadStateAdapter
@@ -30,13 +31,21 @@ fun <T : Any> Fragment.setupPagedList(
     recyclerView: RecyclerView,
     adapter: PagingDataAdapter<T, *>,
     items: Flow<PagingData<T>>,
-    emptyView: TextView
+    emptyView: TextView,
+    headerAdapter: RecyclerView.Adapter<*>? = null
 ) {
-    recyclerView.adapter = adapter.withLoadStateHeaderAndFooter(
-        header = PagingLoadStateAdapter(adapter::retry),
-        footer = PagingLoadStateAdapter(adapter::retry)
-    )
+    val loadHeader = PagingLoadStateAdapter(adapter::retry)
+    val loadFooter = PagingLoadStateAdapter(adapter::retry)
+    val adapters = buildList<RecyclerView.Adapter<*>> {
+        headerAdapter?.let(::add)
+        add(loadHeader)
+        add(adapter)
+        add(loadFooter)
+    }
+    recyclerView.adapter = ConcatAdapter(*adapters.toTypedArray())
     adapter.addLoadStateListener { states ->
+        loadHeader.loadState = states.prepend
+        loadFooter.loadState = states.append
         emptyView.isVisible = states.refresh is LoadState.NotLoading && adapter.itemCount == 0
     }
     collectPagedItems(items, adapter)
