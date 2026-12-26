@@ -163,9 +163,9 @@ class HomeFragment : Fragment() {
     ) {
         tvLabel.text = label
         tvHint.text = hint
-        ivIcon.setImageResource(icon)
-        ivIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), iconColor))
-        iconBg.setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColor))
+        quickActionIvIcon.setImageResource(icon)
+        quickActionIvIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), iconColor))
+        quickActionIconBg.setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColor))
     }
 
     private fun setupCards() {
@@ -272,9 +272,9 @@ class HomeFragment : Fragment() {
         val ctx = requireContext()
         tvTitle.text = title
         tvSubtitle.text = subtitle
-        ivIcon.setImageResource(icon)
-        ivIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, iconColor))
-        iconBg.setCardBackgroundColor(ContextCompat.getColor(ctx, bgColor))
+        dashboardMetricIvIcon.setImageResource(icon)
+        dashboardMetricIvIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, iconColor))
+        dashboardMetricIconBg.setCardBackgroundColor(ContextCompat.getColor(ctx, bgColor))
     }
 
     private fun animationsEnabled(): Boolean =

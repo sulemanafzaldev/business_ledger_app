@@ -73,6 +73,13 @@ class SettingsFragment : Fragment() {
             "Version ${versionName()} - About this app",
             R.drawable.ic_logo
         ) { showAboutDialog() }
+
+        addRow(
+            binding.llAbout,
+            "Privacy policy",
+            "How this app handles your ledger data",
+            R.drawable.ic_shield_check
+        ) { showPrivacyPolicyDialog() }
     }
 
     private fun showNameDialog() {
@@ -143,6 +150,33 @@ class SettingsFragment : Fragment() {
                     "Your ledger is stored locally on this device."
             )
             .setPositiveButton("Done", null)
+            .show()
+    }
+
+    private fun showPrivacyPolicyDialog() {
+        val policy = """Last updated: December 2026
+
+Business Ledger stores the products, purchases, sales, expenses, optional customer names, and app settings that you enter in private storage on this device.
+
+Collection and use
+The app does not send ledger information to the developer or to an app server. It does not use online accounts, advertising, or analytics. The app works offline.
+
+Sharing and backups
+Business Ledger does not sell or share your ledger information. Android cloud backup is disabled for this app. Some device manufacturers may still copy app data during their own device-to-device transfer; that transfer is controlled by the device and its settings, and the developer does not receive the copied data.
+
+Retention and deletion
+Records remain on the device until you remove them using available delete controls, clear the app's storage in Android Settings, or uninstall the app. If device migration copied data to another device, remove that copy there as well.
+
+Security
+The app uses Android's private app storage and relies on Android's app isolation and the security settings of your device. Keep your device and Android software protected.
+
+Contact
+For privacy questions, use the developer contact email shown on the Business Ledger Google Play listing. This policy applies to the Business Ledger app.""".trimIndent()
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Privacy policy")
+            .setMessage(policy)
+            .setPositiveButton("Close", null)
             .show()
     }
 
