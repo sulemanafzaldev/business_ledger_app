@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -60,10 +61,25 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setupWithNavController(navController)
 
         navController.addOnDestinationChangedListener { _, dest, _ ->
+            val isPrivacyPolicy = dest.id == R.id.privacyPolicyFragment
+            binding.bottomNav.isVisible = !isPrivacyPolicy
+            binding.btnSettings.isVisible = !isPrivacyPolicy
+            binding.btnMenu.setImageResource(
+                if (isPrivacyPolicy) R.drawable.ic_arrow_back else R.drawable.ic_menu
+            )
+            binding.btnMenu.contentDescription =
+                if (isPrivacyPolicy) "Back" else "Open navigation drawer"
+            binding.tvTitle.text =
+                if (isPrivacyPolicy) "Privacy policy" else getString(R.string.app_name)
+            binding.drawerLayout.setDrawerLockMode(
+                if (isPrivacyPolicy) DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+                else DrawerLayout.LOCK_MODE_UNLOCKED
+            )
             if (dest.id == R.id.categoriesFragment ||
                 dest.id == R.id.expensesFragment ||
                 dest.id == R.id.reportsFragment ||
-                dest.id == R.id.settingsFragment
+                dest.id == R.id.settingsFragment ||
+                isPrivacyPolicy
             ) {
                 binding.bottomNav.menu.findItem(R.id.moreFragment).isChecked = true
             }
@@ -74,7 +90,13 @@ class MainActivity : AppCompatActivity() {
     // ---------- Side drawer ----------
 
     private fun setupDrawer() {
-        binding.btnMenu.setOnClickListener { openDrawer() }
+        binding.btnMenu.setOnClickListener {
+            if (navController.currentDestination?.id == R.id.privacyPolicyFragment) {
+                navController.navigateUp()
+            } else {
+                openDrawer()
+            }
+        }
         binding.btnDrawerClose.setOnClickListener { closeDrawer() }
 
         addDrawerRow(binding.llWorkspace, "Home", R.drawable.ic_home, R.id.homeFragment)

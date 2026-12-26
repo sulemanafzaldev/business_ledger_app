@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Business Ledger</string>
+    <string name="app_name">LedgerMint</string>
     <string name="str_home">Home</string>
     <string name="str_products">Products</string>
     <string name="str_purchases">Purchases</string>

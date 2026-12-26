@@ -1,6 +1,6 @@
-# Business Ledger
+# LedgerMint
 
-Business Ledger is an Android app for small businesses to manage inventory, purchases, sales, expenses, and reports. It uses Kotlin, XML layouts, MVVM, and a local Room database. Data stays on this device; there is no account or cloud sync.
+LedgerMint is an Android app for small businesses to manage inventory, purchases, sales, expenses, and reports. It uses Kotlin, XML layouts, MVVM, and a local Room database. Data stays on this device; there is no account or cloud sync.
 
 ## Features
 

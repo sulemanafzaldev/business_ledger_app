@@ -75,7 +75,7 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="@dimen/_12sdp"
         android:fontFamily="sans-serif-medium"
-        android:text="Business Ledger"
+        android:text="LedgerMint"
         android:textColor="@color/text_card_title"
         android:textSize="12sp"
         app:layout_constraintStart_toStartOf="parent"
@@ -163,7 +163,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Business Ledger"
+            android:text="LedgerMint"
             android:textColor="@color/text_primary"
             android:textSize="34sp"
             android:textStyle="bold" />

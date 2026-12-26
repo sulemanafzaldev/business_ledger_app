@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="privacy_green">#064E3B</color>
+    <color name="privacy_green_surface">#E8F5EE</color>
+    <color name="privacy_text">#4B5B52</color>
+    <color name="privacy_outline">#DCE8E0</color>
+</resources>
